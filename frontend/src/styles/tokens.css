@@ -1,0 +1,41 @@
+/*
+ * MockMate design tokens (MM-006), sampled from the approved mockups.
+ * Replaces section 4 of the Frontend Spec (light theme) — see docs/decisions.md.
+ * Values are "R G B" so Tailwind can apply opacity: bg-primary/10.
+ */
+:root {
+  /* surfaces */
+  --bg: 7 8 12;               /* #07080c page */
+  --surface: 13 16 22;        /* #0d1016 cards, sidebar */
+  --surface-raised: 18 22 30; /* #12161e inputs, nested wells */
+  --surface-sunken: 10 12 17; /* #0a0c11 table header, transcript blocks */
+  --border: 30 35 44;         /* #1e232c card borders, dividers */
+  --border-strong: 52 59 72;  /* #343b48 input outlines (must be perceivable) */
+
+  /* text */
+  --text: 236 238 242;           /* #eceef2 ~17:1 on bg */
+  --text-secondary: 161 167 179; /* #a1a7b3 ~8:1 on bg — captions, helper text */
+  --muted: 107 114 128;          /* #6b7280 ~4:1 — placeholders, icons, disabled ONLY */
+
+  /* brand */
+  --primary: 34 227 238;         /* #22e3ee cyan: primary actions, active nav, main series */
+  --primary-hover: 103 236 243;  /* #67ecf3 */
+  --primary-pressed: 18 196 208; /* #12c4d0 */
+  --on-primary: 4 20 26;         /* #04141a text on cyan */
+  --violet: 139 124 246;         /* #8b7cf6 interviewer marker, retry series, HR round */
+
+  /* semantic (claim statuses, feedback) — always paired with icon + label */
+  --success: 163 230 53;  /* #a3e635 Supported, What went well */
+  --warning: 245 165 36;  /* #f5a524 Needs more detail, To improve */
+  --danger: 244 80 107;   /* #f4506b Inconsistent, destructive actions */
+  --neutral: 161 167 179; /* Untested */
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
