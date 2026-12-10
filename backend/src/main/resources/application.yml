@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: mockmate
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mockmate}
+    username: ${DB_USER:mockmate}
+    password: ${DB_PASSWORD:change-me-local-only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # Flyway owns the schema
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: ${MAX_UPLOAD_MB:5}MB
+      max-request-size: ${MAX_UPLOAD_MB:5}MB
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+mockmate:
+  version: 0.1.0
+  allowed-origin: ${ALLOWED_ORIGIN:http://localhost:5173}
+  limits:
+    daily-session-cap: ${DAILY_SESSION_CAP:3}
+    session-turn-cap: ${SESSION_TURN_CAP:20}
+    max-answer-chars: ${MAX_ANSWER_CHARS:2000}
+    default-timezone: ${DEFAULT_TIMEZONE:Asia/Kolkata}

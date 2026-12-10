@@ -1,0 +1,20 @@
+# env and secrets
+.env
+.env.*
+!.env.example
+# java
+backend/target/
+*.class
+.mvn/wrapper/maven-wrapper.jar
+# node
+node_modules/
+frontend/dist/
+coverage/
+# uploads (never commit resumes)
+storage/
+uploads/
+# ide / os
+.idea/
+.vscode/
+*.iml
+.DS_Store
