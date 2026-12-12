@@ -36,3 +36,14 @@ Flyway migrations. Spring Boot 3.x is past open-source support, so 4.x it is.
 See comments marked ADDED in `V1__init.sql`: consent timestamps, research toggle,
 experience level, timezone, onboarding step, job_descriptions, attempt_no, eval_status,
 client_turn_id, better_explanation, ai_calls log.
+
+
+## D8. Sign-up (MM-010)
+- Endpoint: `POST /api/v1/auth/register` with `email`, `password`, `acceptTerms`. Returns 201.
+- Email is trimmed and lower-cased before saving; uniqueness is case-insensitive.
+- A taken email returns 409 "already exists, log in instead". This does reveal that an
+  account exists; accepted for the MVP because it makes sign-up usable. Login rate limiting
+  (MM-011) limits how much an attacker can learn from it.
+- Passwords: BCrypt cost 12. 10 characters minimum, 72 bytes maximum (BCrypt ignores the rest),
+  common passwords and the user's own email are rejected. No "must contain a symbol" rules.
+- Errors carry a `field` so the form can show the message under the right input.
