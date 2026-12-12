@@ -8,6 +8,8 @@ interface AuthValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Use after the backend returns a fresh copy of the user (for example after saving the profile). */
+  updateUser: (me: Me) => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -38,7 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout]);
+  const updateUser = useCallback((me: Me) => setUser(me), []);
+
+  const value = useMemo(
+    () => ({ user, loading, login, logout, updateUser }),
+    [user, loading, login, logout, updateUser],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
