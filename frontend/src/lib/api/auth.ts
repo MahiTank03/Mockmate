@@ -5,6 +5,9 @@ export interface RegisterResponse {
   email: string;
 }
 
+/** Onboarding is finished when the backend says step 4. */
+export const ONBOARDING_DONE = 4;
+
 /** Who is logged in, as returned by GET /me and POST /auth/login. */
 export interface Me {
   id: string;
@@ -12,8 +15,18 @@ export interface Me {
   displayName: string | null;
   role: string;
   targetRole: string | null;
+  experienceLevel: string | null;
   difficulty: string;
   onboardingStep: number;
+  aiConsentGiven: boolean;
+  researchConsent: boolean;
+}
+
+export interface ProfileInput {
+  displayName: string;
+  targetRole: string;
+  experienceLevel: string;
+  difficulty: string;
 }
 
 export function register(email: string, password: string, acceptTerms: boolean) {
@@ -33,4 +46,24 @@ export function logout() {
 
 export function fetchMe() {
   return api<Me>('/me');
+}
+
+export function updateProfile(input: ProfileInput) {
+  return api<Me>('/me', {
+    method: 'PUT',
+    body: {
+      displayName: input.displayName.trim(),
+      targetRole: input.targetRole.trim(),
+      experienceLevel: input.experienceLevel,
+      difficulty: input.difficulty,
+    },
+  });
+}
+
+export function giveConsent(aiProcessing: boolean, researchConsent: boolean) {
+  return api<Me>('/me/consent', { method: 'POST', body: { aiProcessing, researchConsent } });
+}
+
+export function finishOnboarding() {
+  return api<Me>('/me/onboarding/finish', { method: 'POST' });
 }
