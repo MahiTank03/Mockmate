@@ -17,6 +17,7 @@ spring:
       max-request-size: ${MAX_UPLOAD_MB:5}MB
 
 server:
+  forward-headers-strategy: native   # real client IP from nginx X-Forwarded-For
   error:
     include-stacktrace: never
     include-message: never
@@ -30,6 +31,13 @@ management:
 mockmate:
   version: 0.1.0
   allowed-origin: ${ALLOWED_ORIGIN:http://localhost:5173}
+  auth:
+    jwt-secret: ${JWT_SECRET:}          # must be 32+ characters, set in .env
+    token-minutes: ${TOKEN_MINUTES:60}
+    cookie-secure: ${COOKIE_SECURE:false}   # set true when you deploy with HTTPS
+    max-failures-per-account: 5
+    max-failures-per-ip: 20
+    lockout-minutes: 15
   limits:
     daily-session-cap: ${DAILY_SESSION_CAP:3}
     session-turn-cap: ${SESSION_TURN_CAP:20}
