@@ -29,6 +29,43 @@ export default {
         glow: '0 0 0 1px rgb(var(--primary) / 0.35), 0 8px 30px -12px rgb(var(--primary) / 0.35)',
       },
       maxWidth: { content: '1200px', reading: '760px' },
+      keyframes: {
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translateY(18px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-8px)' },
+        },
+        drift: {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1)' },
+          '50%': { transform: 'translate3d(48px, -36px, 0) scale(1.12)' },
+        },
+        scan: {
+          '0%': { top: '0%', opacity: '0' },
+          '12%': { opacity: '1' },
+          '88%': { opacity: '1' },
+          '100%': { top: '100%', opacity: '0' },
+        },
+        gradient: {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+        },
+        shine: {
+          '0%': { transform: 'translateX(-150%) skewX(-20deg)' },
+          '100%': { transform: 'translateX(450%) skewX(-20deg)' },
+        },
+      },
+      animation: {
+        // "backwards" = hidden during the delay, then the normal styles take over (so hover still works)
+        'fade-up': 'fade-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards',
+        float: 'float 6s ease-in-out infinite',
+        drift: 'drift 18s ease-in-out infinite',
+        scan: 'scan 4.5s ease-in-out infinite',
+        gradient: 'gradient 8s ease infinite',
+        shine: 'shine 0.9s ease-out',
+      },
     },
   },
   plugins: [],

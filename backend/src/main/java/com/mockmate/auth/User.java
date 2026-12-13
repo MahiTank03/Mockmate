@@ -1,9 +1,15 @@
 package com.mockmate.auth;
 
-import jakarta.persistence.*;
-
 import java.time.Instant;
 import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 
 /** Maps the users table from V1__init.sql. Role can never be set from a request. */
 @Entity
@@ -85,6 +91,35 @@ public class User {
         u.createdAt = now;
         u.updatedAt = now;
         return u;
+    }
+
+    /** Onboarding step 1: profile. */
+    public void updateProfile(String displayName, String targetRole, String experienceLevel, String difficulty) {
+        this.displayName = displayName;
+        this.targetRole = targetRole;
+        this.experienceLevel = experienceLevel;
+        this.difficulty = difficulty;
+        reachStep(2);
+    }
+
+    /** Onboarding step 2: consent to AI processing, plus the optional research choice. */
+    public void giveAiConsent(boolean research, Instant now) {
+        this.aiConsentAt = now;
+        this.researchConsent = research;
+        this.researchConsentAt = research ? now : null;
+        reachStep(3);
+    }
+
+    /** Onboarding step 3 done. */
+    public void finishOnboarding() {
+        reachStep(4);
+    }
+
+    /** The step only moves forward, so editing the profile later does not restart onboarding. */
+    private void reachStep(int step) {
+        if (onboardingStep < step) {
+            onboardingStep = (short) step;
+        }
     }
 
     @PreUpdate
