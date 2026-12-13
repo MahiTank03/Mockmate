@@ -47,3 +47,4 @@ client_turn_id, better_explanation, ai_calls log.
 - Passwords: BCrypt cost 12. 10 characters minimum, 72 bytes maximum (BCrypt ignores the rest),
   common passwords and the user's own email are rejected. No "must contain a symbol" rules.
 - Errors carry a `field` so the form can show the message under the right input.
+- Onboarding order is Profile, Consent, Resume (not Profile, Resume, Consent as in the mockup) because the Security document and Frontend Spec 6.3 say consent must come before any upload is sent.
