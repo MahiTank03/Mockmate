@@ -25,7 +25,14 @@ const baseMe = {
 type Handler = (url: string, init?: RequestInit) => Response;
 
 function setup(handler: Handler) {
-  const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => handler(String(input), init));
+  const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = String(input);
+    // The resume step asks whether a resume exists. These tests start with none.
+    if (url.endsWith('/resumes/current')) {
+      return json(404, { error: { code: 'not_found', message: "We couldn't find that.", field: null } });
+    }
+    return handler(url, init);
+  });
   render(
     <MemoryRouter initialEntries={['/onboarding']}>
       <AuthProvider>
@@ -62,7 +69,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('OnboardingPage', () => {
   it('does not save the profile when the target role is empty', async () => {
-        const spy = setup(() => json(200, baseMe));
+    const spy = setup(() => json(200, baseMe));
     await screen.findByRole('heading', { name: 'Tell us about you' });
     await userEvent.click(screen.getByRole('button', { name: /continue/i }));
     expect(screen.getByText('Enter your target role.')).toBeInTheDocument();
@@ -114,14 +121,16 @@ describe('OnboardingPage', () => {
     expect(bodyOf(posts[0])).toEqual({ aiProcessing: true, researchConsent: false });
   });
 
-  it('goes to the dashboard after finishing setup', async () => {
+  it('goes to the dashboard after skipping the resume and finishing setup', async () => {
     setup((url, init) =>
       init?.method === 'POST' && url.endsWith('/me/onboarding/finish')
         ? json(200, { ...baseMe, onboardingStep: 4, aiConsentGiven: true })
         : json(200, { ...baseMe, onboardingStep: 3, aiConsentGiven: true }),
     );
     await screen.findByRole('heading', { name: 'Upload your resume' });
-    await userEvent.click(screen.getByRole('button', { name: /finish setup/i }));
+    const skip = await screen.findByRole('button', { name: /skip for now/i });
+    await vi.waitFor(() => expect(skip).toBeEnabled());
+    await userEvent.click(skip);
     expect(await screen.findByText('Dashboard page')).toBeInTheDocument();
   });
 

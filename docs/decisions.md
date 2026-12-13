@@ -50,3 +50,5 @@ client_turn_id, better_explanation, ai_calls log.
 - Onboarding order is Profile, Consent, Resume (not Profile, Resume, Consent as in the mockup) because the Security document and Frontend Spec 6.3 say consent must come before any upload is sent.
 
 - App shell: the notification bell from the mockups is hidden until notifications exist. On phones the sidebar opens as a drawer from a menu button, instead of the 4-item bottom bar in Frontend Spec 5.1, so Resume and JD matcher stay reachable.
+
+- Resume upload: PDFs are checked (extension, content type, %PDF- signature, 5 MB, max 6 pages) and stored under a random name in private storage. The extracted text is not saved. Scanned or unreadable PDFs are rejected with 422 and nothing is stored. A new upload replaces the old resume. Onboarding gets a Skip for now button because manual entry is not built yet.

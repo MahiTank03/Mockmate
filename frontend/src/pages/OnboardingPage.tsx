@@ -1,13 +1,15 @@
-import { ArrowRight, FileText, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { ResumeStep } from '../components/onboarding/ResumeStep';
+import { cardClass, secondaryButton } from '../components/onboarding/styles';
 import { Button } from '../components/ui/Button';
 import { Segmented } from '../components/ui/Segmented';
 import { Stepper } from '../components/ui/Stepper';
 import { TextField } from '../components/ui/TextField';
-import { ONBOARDING_DONE, finishOnboarding, giveConsent, updateProfile } from '../lib/api/auth';
+import { ONBOARDING_DONE, giveConsent, updateProfile } from '../lib/api/auth';
 import type { Me } from '../lib/api/auth';
 import { ApiError } from '../lib/api/client';
 
@@ -30,10 +32,6 @@ const DIFFICULTY_HELP: Record<string, string> = {
   intermediate: 'Intermediate expects trade-offs and one failure case per project.',
   advanced: 'Advanced expects deeper trade-offs and several failure cases.',
 };
-
-const cardClass = 'mt-10 rounded-xl border border-primary/30 bg-surface p-8';
-const secondaryButton =
-  'h-12 rounded-md border border-line-strong bg-surface-raised px-6 text-[15px] font-semibold text-ink hover:border-primary';
 
 function messageFrom(err: unknown): string {
   return err instanceof ApiError ? err.message : 'Something went wrong. Try again.';
@@ -247,49 +245,5 @@ function ConsentStep({ user, onBack, onSaved }: { user: Me; onBack: () => void; 
         </Button>
       </div>
     </form>
-  );
-}
-
-function ResumeStep({ onBack, onFinished }: { onBack: () => void; onFinished: (me: Me) => void }) {
-  const [formError, setFormError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  async function finish() {
-    setSaving(true);
-    setFormError(null);
-    try {
-      onFinished(await finishOnboarding());
-    } catch (err) {
-      setFormError(messageFrom(err));
-      setSaving(false);
-    }
-  }
-
-  return (
-    <section className={cardClass}>
-      <span className="grid size-12 place-items-center rounded-lg bg-primary/15 text-primary">
-        <FileText className="size-6" aria-hidden />
-      </span>
-      <h1 className="mt-5 text-4xl font-medium tracking-heading">Upload your resume</h1>
-      <p className="mt-2 text-ink-secondary">
-        Resume upload is not built yet. It is the next feature. For now you can finish setup and come back to it.
-      </p>
-
-      {formError && (
-        <p role="alert" className="mt-5 rounded-md border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
-          {formError}
-        </p>
-      )}
-
-      <div className="mt-8 flex items-center justify-between">
-        <button type="button" onClick={onBack} className={secondaryButton}>Back</button>
-        <Button type="button" size="lg" loading={saving} onClick={() => void finish()}>
-          <span className="flex items-center gap-2">
-            Finish setup
-            <ArrowRight className="size-4" aria-hidden />
-          </span>
-        </Button>
-      </div>
-    </section>
   );
 }
