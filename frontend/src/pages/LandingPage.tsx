@@ -1,6 +1,7 @@
-import { FinalCta, LandingFooter, PrivacySection } from '../components/landing/ClosingSections';
+import { FinalCta, PrivacySection } from '../components/landing/ClosingSections';
 import { ClaimsShowcase, HowItWorks, Rounds, ScoresShowcase, Statement } from '../components/landing/FeatureSections';
 import { HeroSection } from '../components/landing/HeroSection';
+import { LandingFooter } from '../components/landing/LandingFooter';
 import { LandingNav } from '../components/landing/LandingNav';
 
 export default function LandingPage() {

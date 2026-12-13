@@ -62,7 +62,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('OnboardingPage', () => {
   it('does not save the profile when the target role is empty', async () => {
-    const spy = setup((url) => json(200, baseMe));
+        const spy = setup(() => json(200, baseMe));
     await screen.findByRole('heading', { name: 'Tell us about you' });
     await userEvent.click(screen.getByRole('button', { name: /continue/i }));
     expect(screen.getByText('Enter your target role.')).toBeInTheDocument();

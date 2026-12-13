@@ -1,21 +1,38 @@
-import { LogOut } from 'lucide-react';
+import { ArrowRight, BarChart3 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { Button } from '../components/ui/Button';
+import { arrowSlide, primaryLink } from '../components/landing/landingStyles';
+import { firstName, greetingFor } from '../lib/userDisplay';
 
-/** Stand-in until the real dashboard is built. Proves login, the cookie and /me all work. */
+/** Stand-in until the real dashboard is built. Shows the empty state from the mockups. */
 export default function DashboardPlaceholder() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const name = user ? firstName(user) : null;
+  const greeting = greetingFor(new Date().getHours());
+
   return (
-    <main className="grid min-h-screen place-items-center px-6 text-center">
-      <div>
-        <h1 className="text-5xl font-light tracking-display">
-          Welcome, <span className="text-primary">{user?.displayName ?? user?.email}</span>
-        </h1>
-        <p className="mt-4 text-ink-secondary">You’re logged in. The real dashboard is coming soon.</p>
-        <Button variant="secondary" className="mt-8" icon={<LogOut className="size-4" aria-hidden />} onClick={() => void logout()}>
-          Log out
-        </Button>
+    <div>
+      <h1 className="text-4xl font-medium tracking-heading sm:text-5xl">
+        {greeting}
+        {name && (
+          <>
+            , <span className="text-primary">{name}</span>
+          </>
+        )}
+      </h1>
+      <p className="mt-3 text-ink-secondary">Your progress will show up here after your first session.</p>
+
+      <div className="mt-10 rounded-xl border border-line bg-surface px-6 py-14 text-center">
+        <span className="mx-auto grid size-14 place-items-center rounded-lg bg-primary/10 text-primary">
+          <BarChart3 className="size-6" aria-hidden />
+        </span>
+        <p className="mt-5 text-xl font-medium">Not enough data yet</p>
+        <p className="mt-2 text-ink-secondary">Finish your first interview to see progress here.</p>
+        <Link to="/practice" className={`${primaryLink} mt-6`}>
+          Start your first interview
+          <ArrowRight className={arrowSlide} aria-hidden />
+        </Link>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../auth/AuthContext';
 import LandingPage from './LandingPage';
@@ -55,5 +55,25 @@ describe('LandingPage', () => {
     setup(json(200, me));
     expect(await screen.findByRole('link', { name: /go to dashboard/i })).toHaveAttribute('href', '/dashboard');
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
+  });
+
+  it('has a footer whose links point at real sections', async () => {
+    setup(notLoggedIn);
+    await screen.findByRole('link', { name: 'Log in' });
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '#how-it-works');
+    expect(within(footer).getByRole('link', { name: 'Rounds' })).toHaveAttribute('href', '#rounds');
+    expect(within(footer).getByRole('link', { name: 'Privacy notice' })).toHaveAttribute('href', '#privacy');
+    expect(within(footer).getByRole('link', { name: /back to top/i })).toHaveAttribute('href', '#home');
+    expect(within(footer).getByRole('link', { name: 'Start practising' })).toHaveAttribute('href', '/signup');
+    expect(within(footer).queryByText(/pricing/i)).not.toBeInTheDocument();
+  });
+
+  it('shows the current year and the AI notice in the footer', async () => {
+    setup(notLoggedIn);
+    await screen.findByRole('link', { name: 'Log in' });
+    const footer = screen.getByRole('contentinfo');
+    expect(within(footer).getByText(new RegExp(String(new Date().getFullYear())))).toBeInTheDocument();
+    expect(within(footer).getByText(/may be imperfect/i)).toBeInTheDocument();
   });
 });
