@@ -7,6 +7,7 @@ import DesignPreview from './pages/DesignPreview';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import OnboardingPage from './pages/OnboardingPage';
+import PracticePage from './pages/PracticePage';
 import ResumePage from './pages/ResumePage';
 import SectionPlaceholder from './pages/SectionPlaceholder';
 import SignupPage from './pages/SignupPage';
@@ -27,7 +28,6 @@ export default function App() {
         }
       />
 
-    
       <Route
         element={
           <ProtectedRoute>
@@ -36,10 +36,7 @@ export default function App() {
         }
       >
         <Route path="/dashboard" element={<DashboardPlaceholder />} />
-        <Route
-          path="/practice"
-          element={<SectionPlaceholder title="Choose a round" text="Questions are built from your confirmed resume." />}
-        />
+        <Route path="/practice" element={<PracticePage />} />
         <Route path="/resume" element={<ResumePage />} />
         <Route
           path="/history"
