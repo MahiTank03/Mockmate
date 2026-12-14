@@ -34,6 +34,18 @@ public class ResumeFileStore {
         return ref;
     }
 
+    /** Reads a stored file. A name that does not look like one of ours is refused. */
+    public byte[] read(String ref) {
+        if (!isValid(ref)) {
+            throw new IllegalArgumentException("Not a stored resume file name");
+        }
+        try {
+            return Files.readAllBytes(dir.resolve(ref));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read the resume file", e);
+        }
+    }
+
     /** Deletes a stored file. A name that does not look like one of ours is ignored, so nothing outside the folder can be touched. */
     public void delete(String ref) {
         if (!isValid(ref)) {
