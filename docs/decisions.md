@@ -61,3 +61,5 @@ client_turn_id, better_explanation, ai_calls log.
 - Claim quality: no real-looking example in the prompt; drop 'Learned', 'Knows' and 'Familiar with' claims from the AI; order project, achievement, skill.
 - Known limit: llama3.2:3b can invent details or mis-tag claims. The student can delete claims. Recheck with a stronger model.
 - Navigation: the app has a Home link to the landing page; the landing page shows a Dashboard button when logged in. The claims panel scrolls on its own on wide screens.
+- Claim status merge: contradicted always stays; untested changes nothing; otherwise the latest of supported or vague wins.
+- Practice: confirmed resume needed; every created session counts toward 3 per local day; turn cap 16.
