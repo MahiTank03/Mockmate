@@ -70,3 +70,8 @@ client_turn_id, better_explanation, ai_calls log.
 - Claim evidence must be the student's own words.
 - If the AI cannot write a question, a fixed backup question is used.
 - To fix in hardening: resume text marker cleaning can be bypassed with 5 angle brackets.
+- The answer is saved before the AI reviews it.
+- If review fails, the student can send again or skip.
+- Project round judges all claims; other rounds judge only the topic's claim.
+- A session with no reviewed answer ends as abandoned (it still counts in the daily cap).
+- Edited evaluate-v1 before real use: the 0,0,0 example made the small model score 0.
