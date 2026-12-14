@@ -63,3 +63,10 @@ client_turn_id, better_explanation, ai_calls log.
 - Navigation: the app has a Home link to the landing page; the landing page shows a Dashboard button when logged in. The claims panel scrolls on its own on wide screens.
 - Claim status merge: contradicted always stays; untested changes nothing; otherwise the latest of supported or vague wins.
 - Practice: confirmed resume needed; every created session counts toward 3 per local day; turn cap 16.
+- Question plan is made by code, not AI: 8 beginner, 9 intermediate, 10 advanced topics, easy first.
+- Follow-ups and hints share the limit of 2 per topic.
+- A follow-up is allowed only if every remaining topic can still be asked within 16 turns.
+- Topic tags come from the question plan, not from the AI.
+- Claim evidence must be the student's own words.
+- If the AI cannot write a question, a fixed backup question is used.
+- To fix in hardening: resume text marker cleaning can be bypassed with 5 angle brackets.
