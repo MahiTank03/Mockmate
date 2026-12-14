@@ -1,10 +1,10 @@
-import { ShieldCheck } from 'lucide-react';
+import { House, ShieldCheck } from 'lucide-react';
 import { useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Logo } from '../ui/Logo';
 import { NAV_ITEMS } from './navItems';
 
-/** Logo, the six links, and the "Your data" note. Used by the desktop sidebar and the phone drawer. */
+/** Logo, the six links, a Home link and the "Your data" note. Used by the desktop sidebar and the phone drawer. */
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col px-4 pb-5 pt-6">
@@ -31,6 +31,15 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </NavLink>
         ))}
       </nav>
+
+      <Link
+        to="/"
+        onClick={onNavigate}
+        className="mt-4 flex h-11 items-center gap-3 border-t border-line px-4 pt-2 text-[15px] font-medium text-ink-secondary transition-colors hover:text-ink"
+      >
+        <House className="size-[18px]" aria-hidden />
+        Home page
+      </Link>
 
       <div className="mt-auto rounded-lg border border-line bg-surface p-4">
         <p className="flex items-center gap-2 text-sm font-semibold">

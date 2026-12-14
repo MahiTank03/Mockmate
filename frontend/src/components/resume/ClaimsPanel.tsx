@@ -48,7 +48,7 @@ export function ClaimsPanel({ resumeId, confirmed, fresh }: Props) {
   }
 
   return (
-    <aside className="h-fit rounded-xl border border-primary/30 bg-surface p-6 lg:sticky lg:top-24">
+    <aside className="h-fit rounded-xl border border-primary/30 bg-surface p-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain">
       <h2 className="text-lg font-semibold tracking-heading">Claims to be tested</h2>
 
       {!confirmed && (
