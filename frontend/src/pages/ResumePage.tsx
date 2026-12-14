@@ -1,6 +1,7 @@
-import { Check, Flag, RefreshCw } from 'lucide-react';
+import { Check, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ResumeDropzone } from '../components/onboarding/ResumeDropzone';
+import { ClaimsPanel } from '../components/resume/ClaimsPanel';
 import { ReviewForm } from '../components/resume/ReviewForm';
 import { Button } from '../components/ui/Button';
 import { ApiError } from '../lib/api/client';
@@ -25,6 +26,7 @@ export default function ResumePage() {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [baseline, setBaseline] = useState(() => JSON.stringify(emptyDraft()));
   const [confirmed, setConfirmed] = useState(false);
+  const [confirmRun, setConfirmRun] = useState(0);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -102,6 +104,7 @@ export default function ResumePage() {
       const review = await confirmResume(view.id, fromDraft(draft));
       if (!alive.current) return;
       showReview(review);
+      setConfirmRun((n) => n + 1);
       setNotice('Resume confirmed.');
     } catch (err) {
       if (alive.current) setFormError(messageFrom(err));
@@ -204,16 +207,7 @@ export default function ResumePage() {
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <ReviewForm draft={draft} onChange={setDraft} flags={view.flags} />
-            <aside className="h-fit rounded-xl border border-primary/30 bg-surface p-6 lg:sticky lg:top-24">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold tracking-heading">Claims to be tested</h2>
-                <span className="rounded-full border border-line-strong px-3 py-1 text-xs text-ink-secondary">Next step</span>
-              </div>
-              <p className="mt-4 flex items-start gap-3 text-sm leading-relaxed text-ink-secondary">
-                <Flag className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                After you confirm your resume, the claims an interviewer could test are listed here.
-              </p>
-            </aside>
+            <ClaimsPanel key={`${view.id}-${confirmRun}`} resumeId={view.id} confirmed={confirmed} fresh={confirmRun > 0} />
           </div>
         </>
       )}

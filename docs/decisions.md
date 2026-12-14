@@ -54,3 +54,9 @@ client_turn_id, better_explanation, ai_calls log.
 - Resume upload: PDFs are checked (extension, content type, %PDF- signature, 5 MB, max 6 pages) and stored under a random name in private storage. The extracted text is not saved. Scanned or unreadable PDFs are rejected with 422 and nothing is stored. A new upload replaces the old resume. Onboarding gets a Skip for now button because manual entry is not built yet.
 
 - AI layer: LlmProvider interface with an Ollama implementation for development. Model replies are parsed and checked by our own code, with up to 2 repair retries and then a safe fallback. JSON is read with Spring's JsonParserFactory to avoid Jackson 3 details. Prompts live in backend/src/main/resources/prompts so they ship inside the jar. Email addresses, phone numbers and profile links are removed from resume text before it goes to the model.
+- Dev AI model is llama3.2:3b. OLLAMA_MODEL must match a model shown by 'ollama list', otherwise Ollama returns 404.
+- Claims: max 8, replaced on each confirm. If the AI fails, claims are built from the confirmed skills and projects.
+- Claim checks are forgiving: kind is not case-sensitive, an unknown kind becomes project or skill, and unusable items are skipped.
+- Education is never sent for claim extraction; internships count as achievements.
+- Claim quality: no real-looking example in the prompt; drop 'Learned', 'Knows' and 'Familiar with' claims from the AI; order project, achievement, skill.
+- Known limit: llama3.2:3b can invent details or mis-tag claims. The student can delete claims. Recheck with a stronger model.

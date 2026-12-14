@@ -27,7 +27,7 @@ export default function App() {
         }
       />
 
-      {/* Every logged-in page lives inside the shell: sidebar + top bar. */}
+    
       <Route
         element={
           <ProtectedRoute>
