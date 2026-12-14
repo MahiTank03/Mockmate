@@ -1,4 +1,4 @@
-import { Check, RefreshCw } from 'lucide-react';
+﻿import { Check, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ResumeDropzone } from '../components/onboarding/ResumeDropzone';
 import { ClaimsPanel } from '../components/resume/ClaimsPanel';
@@ -262,3 +262,4 @@ function UploadPanel({ onUploaded }: { onUploaded: (resume: ResumeInfo) => void 
     </div>
   );
 }
+
