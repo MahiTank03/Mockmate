@@ -52,3 +52,5 @@ client_turn_id, better_explanation, ai_calls log.
 - App shell: the notification bell from the mockups is hidden until notifications exist. On phones the sidebar opens as a drawer from a menu button, instead of the 4-item bottom bar in Frontend Spec 5.1, so Resume and JD matcher stay reachable.
 
 - Resume upload: PDFs are checked (extension, content type, %PDF- signature, 5 MB, max 6 pages) and stored under a random name in private storage. The extracted text is not saved. Scanned or unreadable PDFs are rejected with 422 and nothing is stored. A new upload replaces the old resume. Onboarding gets a Skip for now button because manual entry is not built yet.
+
+- AI layer: LlmProvider interface with an Ollama implementation for development. Model replies are parsed and checked by our own code, with up to 2 repair retries and then a safe fallback. JSON is read with Spring's JsonParserFactory to avoid Jackson 3 details. Prompts live in backend/src/main/resources/prompts so they ship inside the jar. Email addresses, phone numbers and profile links are removed from resume text before it goes to the model.

@@ -8,6 +8,23 @@ export interface ResumeInfo {
   confirmed: boolean;
 }
 
+/** A resume split into its parts. The same shape is used for what the AI found and what the student confirms. */
+export interface ParsedResume {
+  education: { college: string; degree: string; graduationYear: number | null };
+  skills: string[];
+  projects: { name: string; description: string; technologies: string[] }[];
+  experience: string[];
+  /** Parts the AI was unsure about, or left empty. */
+  lowConfidence: string[];
+}
+
+export interface ResumeReview {
+  id: string;
+  parseStatus: string;
+  confirmed: boolean;
+  data: ParsedResume;
+}
+
 /** Quick checks in the browser. The server checks everything again, so this only saves a wasted upload. */
 export function validateResumeFile(file: File): string | null {
   if (!file.name.toLowerCase().endsWith('.pdf')) {
@@ -30,6 +47,26 @@ export async function fetchCurrentResume(): Promise<ResumeInfo | null> {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
   }
+}
+
+/** The current resume with what the AI found, or null when there is no resume. */
+export async function fetchReview(): Promise<ResumeReview | null> {
+  try {
+    return await api<ResumeReview>('/resumes/current/review');
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
+  }
+}
+
+/** Asks the AI to read the uploaded PDF. Can take up to a minute. */
+export function parseResume(id: string) {
+  return api<ResumeReview>(`/resumes/${id}/parse`, { method: 'POST' });
+}
+
+/** Saves the student's corrected resume and marks it confirmed. */
+export function confirmResume(id: string, data: ParsedResume) {
+  return api<ResumeReview>(`/resumes/${id}`, { method: 'PUT', body: data });
 }
 
 function toApiError(status: number, text: string): ApiError {
