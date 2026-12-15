@@ -366,7 +366,7 @@ export default function InterviewPage() {
         {!active && held < 0 && (
           <div className="rounded-2xl border border-primary/40 bg-surface p-8 text-center shadow-glow motion-safe:animate-fade-up">
             <h2 className="text-3xl font-medium tracking-heading">Session finished</h2>
-            <p className="mt-2 text-sm text-ink-secondary">The full report is the next thing we are building.</p>
+            <p className="mt-2 text-sm text-ink-secondary">Your report is ready.</p><Link to={`/session/${id}/report`} className="mt-5 mr-5 inline-block font-semibold text-primary underline">View your report</Link>
             <Link to="/practice" className="mt-5 inline-block text-primary underline">
               Start another round
             </Link>
