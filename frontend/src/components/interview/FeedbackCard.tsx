@@ -1,50 +1,79 @@
-import { ArrowRight } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, ChevronDown } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { Feedback } from '../../lib/api/sessions';
 import { Button } from '../ui/Button';
 import { ScoreMeter } from '../ui/ScoreMeter';
 
-function Points({ title, items, tone }: { title: string; items: string[]; tone: string }) {
+/** The AI sometimes writes "explain_project" instead of a sentence. */
+function tidy(text: string) {
+  const plain = text.includes(' ') ? text : text.replace(/_/g, ' ');
+  return plain.charAt(0).toUpperCase() + plain.slice(1);
+}
+
+function Points({ title, items, Icon, box, ink }: { title: string; items: string[]; Icon: LucideIcon; box: string; ink: string }) {
   if (items.length === 0) return null;
   return (
-    <div className={`rounded-lg border p-4 ${tone}`}>
-      <h3 className="font-semibold">{title}</h3>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-secondary">
+    <div className={`rounded-xl border p-5 ${box}`}>
+      <h3 className={`flex items-center gap-2 font-semibold ${ink}`}>
+        <Icon className="size-4" aria-hidden />
+        {title}
+      </h3>
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-ink-secondary">
         {items.map((item, i) => (
-          <li key={i}>{item}</li>
+          <li key={i}>{tidy(item)}</li>
         ))}
       </ul>
     </div>
   );
 }
 
-export function FeedbackCard({ feedback, onContinue }: { feedback: Feedback; onContinue?: () => void }) {
-  return (
-    <section className="rounded-xl border border-primary/30 bg-surface p-6">
-      <h2 className="text-lg font-medium">Feedback on this answer</h2>
-      <p className="mt-2 text-sm text-ink-secondary">{feedback.reason}</p>
+interface Props {
+  feedback: Feedback;
+  onContinue?: () => void;
+}
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-3">
-        <ScoreMeter label="Correctness" value={feedback.correctness} />
-        <ScoreMeter label="Depth" value={feedback.depth} />
-        <ScoreMeter label="Clarity" value={feedback.clarity} />
+export function FeedbackCard({ feedback, onContinue }: Props) {
+  const { correctness, depth, clarity } = feedback;
+  const weak = Math.min(correctness, depth, clarity) < 8;
+  return (
+    <section className="rounded-2xl border border-primary/40 bg-surface p-6 shadow-glow motion-safe:animate-fade-up sm:p-8">
+      <div className="flex items-start justify-between gap-4">
+        <h2 className="text-xl font-medium">Feedback on this answer</h2>
+        <p className="shrink-0 text-right">
+          <span className="font-mono text-3xl text-primary">{((correctness + depth + clarity) / 3).toFixed(1)}</span>
+          <span className="text-sm text-ink-muted"> / 10</span>
+        </p>
       </div>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Points title="What went well" items={feedback.wentWell} tone="border-success/40 bg-success/5" />
-        <Points title="To improve" items={feedback.improve} tone="border-warning/40 bg-warning/5" />
+      <div className="mt-6 grid gap-6 border-y border-line py-6 sm:grid-cols-3">
+        <ScoreMeter label="Correctness" value={correctness} />
+        <ScoreMeter label="Depth" value={depth} />
+        <ScoreMeter label="Clarity" value={clarity} />
+      </div>
+
+      <h3 className="mt-6 text-xs font-semibold uppercase tracking-widest text-ink-muted">Why this score</h3>
+      <p className="mt-2 text-[15px] leading-relaxed text-ink-secondary">{feedback.reason}</p>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2 [&>*:only-child]:col-span-full">
+        <Points title="What went well" items={feedback.wentWell} Icon={Check} box="border-success/40 bg-success/5" ink="text-success" />
+        <Points title="To improve" items={feedback.improve} Icon={AlertTriangle} box="border-warning/40 bg-warning/5" ink="text-warning" />
       </div>
 
       {feedback.betterOutline && (
-        <details className="mt-4 rounded-lg border border-line p-4">
-          <summary className="cursor-pointer text-sm font-semibold">Better answer outline</summary>
-          <p className="mt-2 text-sm text-ink-secondary">{feedback.betterOutline}</p>
+        <details open={weak} className="group mt-4 rounded-xl border border-primary/30 bg-primary/5 p-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+            A stronger answer
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <p className="mt-3 text-[15px] leading-relaxed">{feedback.betterOutline}</p>
+          <p className="mt-3 text-xs text-ink-muted">This is an example. Say it with your own real facts.</p>
         </details>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-muted">Feedback is generated by AI and may be imperfect.</p>
         {onContinue && (
-          <Button onClick={onContinue}>
+          <Button size="lg" onClick={onContinue}>
             Continue
             <ArrowRight className="size-4" aria-hidden />
           </Button>
