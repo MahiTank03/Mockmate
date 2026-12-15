@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import type { Turn } from '../../lib/api/sessions';
 import { FeedbackCard } from './FeedbackCard';
 
@@ -10,6 +11,8 @@ interface Props {
   /** The answer being reviewed right now, before the server sends it back. */
   pendingAnswer?: string;
   onContinue?: () => void;
+  /** The robot and its controls, shown beside the question. */
+  lead?: ReactNode;
 }
 
 const followUpTag = (
@@ -27,7 +30,7 @@ function Answer({ text }: { text: string }) {
   );
 }
 
-export function ChatTurn({ turn, focused, pendingAnswer, onContinue }: Props) {
+export function ChatTurn({ turn, focused, pendingAnswer, onContinue, lead }: Props) {
   const [open, setOpen] = useState(false);
   const answer = turn.answer ?? pendingAnswer;
   const skipped = turn.evalStatus === 'skipped';
@@ -62,12 +65,17 @@ export function ChatTurn({ turn, focused, pendingAnswer, onContinue }: Props) {
   return (
     <div className="flex flex-col gap-5">
       <section className="rounded-2xl border border-line bg-surface p-6 motion-safe:animate-fade-up sm:p-8">
-        <div className="flex items-center gap-3">
-          <span className="size-2 rounded-full bg-violet" aria-hidden />
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-ink-muted">Interviewer</h2>
-          {turn.followUp && followUpTag}
+        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+          {lead && <div className="w-44 shrink-0">{lead}</div>}
+          <div className="w-full min-w-0 flex-1">
+            <div className="flex items-center gap-3">
+              <span className="size-2 rounded-full bg-violet" aria-hidden />
+              <h2 className="text-xs font-semibold uppercase tracking-widest text-ink-muted">Interviewer</h2>
+              {turn.followUp && followUpTag}
+            </div>
+            <p className="mt-4 text-xl font-medium leading-relaxed sm:text-2xl">{turn.question}</p>
+          </div>
         </div>
-        <p className="mt-4 text-xl font-medium leading-relaxed sm:text-2xl">{turn.question}</p>
       </section>
 
       {answer && <Answer text={answer} />}

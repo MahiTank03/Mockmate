@@ -82,3 +82,5 @@ client_turn_id, better_explanation, ai_calls log.
 - evaluate-v1 changed: fairer score guide, claims never lower scores, gives an example strong answer.
 
 Interview screen: no claims box, one wide column, old questions fold into one line, reason limit 600 characters. Claims are still checked for the report.
+
+Voice interviewer: robot Mate beside each question. Browser speech only (speaks questions, reacts to the score with fixed lines, mic types the answer, user presses Submit). No audio is stored by MockMate. Chrome may send mic audio to Google. A natural hosted voice can come later.
