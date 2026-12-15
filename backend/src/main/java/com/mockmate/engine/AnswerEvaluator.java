@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -31,7 +30,6 @@ public class AnswerEvaluator {
     private static final Logger log = LoggerFactory.getLogger(AnswerEvaluator.class);
     private static final int MAX_REPAIRS = 2;
     private static final int MAX_ANSWER = 2000;
-    private static final Set<String> ACTIONS = Set.of("follow_up", "next_topic", "hint");
 
     public record ClaimRef(UUID id, String text, List<String> earlierAnswers) {}
 
@@ -104,20 +102,29 @@ public class AnswerEvaluator {
         if (reason.isEmpty()) {
             throw new AiOutputException("reason must be a short sentence.");
         }
-        String action = clean(root.get("next_action"), 20).toLowerCase(Locale.ROOT);
-        if (!ACTIONS.contains(action)) {
-            throw new AiOutputException("next_action must be follow_up, hint or next_topic.");
-        }
         String followUp = clean(root.get("follow_up_question"), 300);
-        if (followUp.isEmpty() || followUp.equalsIgnoreCase("null")) {
-            action = "next_topic";
+        if (followUp.length() < 10 || followUp.contains("_OR_NULL")) {
+            followUp = null;
         }
+        String action = followUp == null ? "next_topic" : action(root.get("next_action"));
         if (action.equals("next_topic")) {
             followUp = null;
         }
         return new Evaluation(correctness, depth, clarity, reason, points(root.get("went_well")),
                 points(root.get("improve")), clean(root.get("better_answer_outline"), 600),
                 claimUpdates(root.get("claim_updates"), claims, answer), action, followUp);
+    }
+
+    /** Small models write this in many ways. It is only a suggestion, so never reject a review for it. */
+    private static String action(Object value) {
+        String said = clean(value, 40).toLowerCase(Locale.ROOT);
+        if (said.contains("hint")) {
+            return "hint";
+        }
+        if (said.contains("next")) {
+            return "next_topic";
+        }
+        return "follow_up";
     }
 
     private static int score(Map<?, ?> scores, String name) {

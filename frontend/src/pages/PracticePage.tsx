@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Segmented } from '../components/ui/Segmented';
 import { createSession, fetchToday } from '../lib/api/sessions';
@@ -19,6 +19,7 @@ const levels = [
 ];
 
 export default function PracticePage() {
+  const navigate = useNavigate();
   const [today, setToday] = useState<Today | null>(null);
   const [round, setRound] = useState('project');
   const [level, setLevel] = useState('intermediate');
@@ -39,11 +40,9 @@ export default function PracticePage() {
     setMessage(null);
     try {
       const created = await createSession(round, level);
-      setToday((t) => (t ? { ...t, used: t.limit - created.remaining } : t));
-      setMessage('Session created. The interview screen is our next step.');
+      navigate(`/session/${created.id}`);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Something went wrong. Try again.');
-    } finally {
       setBusy(false);
     }
   }
@@ -85,7 +84,7 @@ export default function PracticePage() {
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <Button size="lg" loading={busy} disabled={!today?.resumeReady || left === 0} onClick={() => void start()}>
-          Start session
+          Start interview
         </Button>
         {today && (
           <p className="text-sm text-ink-secondary">

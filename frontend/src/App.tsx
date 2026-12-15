@@ -4,6 +4,7 @@ import { AppShell } from './components/shell/AppShell';
 import ComingSoon from './pages/ComingSoon';
 import DashboardPlaceholder from './pages/DashboardPlaceholder';
 import DesignPreview from './pages/DesignPreview';
+import InterviewPage from './pages/InterviewPage';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import OnboardingPage from './pages/OnboardingPage';
@@ -24,6 +25,14 @@ export default function App() {
         element={
           <ProtectedRoute allowIncompleteOnboarding>
             <OnboardingPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/session/:id"
+        element={
+          <ProtectedRoute>
+            <InterviewPage />
           </ProtectedRoute>
         }
       />
