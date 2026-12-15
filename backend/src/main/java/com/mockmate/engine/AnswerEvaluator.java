@@ -1,4 +1,4 @@
-﻿package com.mockmate.engine;
+package com.mockmate.engine;
 
 import java.io.IOException;
 import java.io.InputStream;

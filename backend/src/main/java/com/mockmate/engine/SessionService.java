@@ -77,6 +77,10 @@ public class SessionService {
         jdbc.update("INSERT INTO sessions (id, user_id, resume_id, round_type, difficulty, turn_cap, local_date) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 id, userId, resume.getId(), round, difficulty, TURN_CAP, java.sql.Date.valueOf(day));
+        // Every claim starts as untested. The database copies the claim text, so the report
+        // can still show it after the resume changes.
+        jdbc.update("INSERT INTO claim_status (session_id, claim_id, status) "
+                + "SELECT ?, c.id, 'untested' FROM claims c WHERE c.resume_id = ?", id, resume.getId());
         return new Created(id, DAILY_LIMIT - used - 1);
     }
 

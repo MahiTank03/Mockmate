@@ -9,6 +9,7 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import OnboardingPage from './pages/OnboardingPage';
 import PracticePage from './pages/PracticePage';
+import ReportPage from './pages/ReportPage';
 import ResumePage from './pages/ResumePage';
 import SectionPlaceholder from './pages/SectionPlaceholder';
 import SignupPage from './pages/SignupPage';
@@ -46,6 +47,7 @@ export default function App() {
       >
         <Route path="/dashboard" element={<DashboardPlaceholder />} />
         <Route path="/practice" element={<PracticePage />} />
+        <Route path="/session/:id/report" element={<ReportPage />} />
         <Route path="/resume" element={<ResumePage />} />
         <Route
           path="/history"

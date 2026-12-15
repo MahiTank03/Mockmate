@@ -86,3 +86,7 @@ Interview screen: no claims box, one wide column, old questions fold into one li
 Voice interviewer: robot Mate beside each question. Browser speech only (speaks questions, reacts to the score with fixed lines, mic types the answer, user presses Submit). No audio is stored by MockMate. Chrome may send mic audio to Google. A natural hosted voice can come later.
 
 - 15 Dec: claim_status keeps its own claim text and survives claim deletion (claim_id nullable, ON DELETE SET NULL). Re-confirm keeps unchanged claims. Schema changes now go in new migration files (V2, V3...), never in V1. Delete resume in Settings must also decide what happens to these copies (later).
+
+- 15 Dec: every new session saves all resume claims as untested in claim_status. Report headline and summary are made by code from real scores (no extra AI call). A topic needs 2 scored answers before the report shows a number. Report API: GET /api/v1/sessions/{id}/report (409 session_active while the session is running). Retry table and Practise this buttons stay hidden until retry is built.
+
+- 15 Dec: report page is /session/:id/report inside the app shell. It shows real data only; retry table and Practise this buttons are hidden until retry is built. Finished-session card links to it.

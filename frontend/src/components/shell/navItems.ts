@@ -19,6 +19,9 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export function titleFor(pathname: string): string {
+  if (/^\/session\/[^/]+\/report\/?$/.test(pathname)) {
+    return 'Session report';
+  }
   const item = NAV_ITEMS.find((i) => pathname === i.to || pathname.startsWith(`${i.to}/`));
   return item?.title ?? 'MockMate';
 }
