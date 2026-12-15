@@ -1,14 +1,18 @@
-import { AlertTriangle, WifiOff } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, RotateCcw, Square, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnswerComposer } from '../components/interview/AnswerComposer';
 import { ChatTurn } from '../components/interview/ChatTurn';
+import { Mate } from '../components/interview/Mate';
 import { Button } from '../components/ui/Button';
 import { Glow } from '../components/ui/Glow';
 import { Logo } from '../components/ui/Logo';
 import { beginInterview, fetchInterview, finishInterview, skipQuestion, submitAnswer } from '../lib/api/sessions';
 import type { Interview, Turn } from '../lib/api/sessions';
 import { clearDraft } from '../lib/draft';
+import { reaction } from '../lib/reaction';
+import type { Mood } from '../lib/reaction';
+import { canListen, canSpeak, readVoicePref, saveVoicePref, speak, stopSpeaking } from '../lib/voice';
 
 const roundNames: Record<string, string> = {
   hr: 'HR',
@@ -72,6 +76,13 @@ export default function InterviewPage() {
   const sendIds = useRef<Record<string, string>>({});
   const top = useRef<HTMLDivElement>(null);
   const online = useOnline();
+  const supported = canSpeak();
+  const [voice, setVoice] = useState(readVoicePref);
+  const [speaking, setSpeaking] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [listening, setListening] = useState(false);
+  const voiceOn = voice && supported;
+  const sayText = useRef('');
 
   useEffect(() => {
     let live = true;
@@ -104,6 +115,50 @@ export default function InterviewPage() {
   useEffect(() => {
     top.current?.scrollIntoView?.({ block: 'start' });
   }, [focusId]);
+
+  // What the robot says: a reaction while feedback is held, otherwise the open question.
+  const lastTurn = view?.turns[view.turns.length - 1];
+  const heldTurn = view?.turns.find((t) => t.id === holdId);
+  const reacting = heldTurn?.feedback ? reaction(heldTurn.feedback) : null;
+  const asking =
+    view?.status === 'active' && view.state === 'AWAITING_ANSWER' && !busy && !holdId && lastTurn?.evalStatus === 'pending';
+  const speakKey = !voiceOn ? null : reacting && holdId ? `r:${holdId}` : asking && lastTurn ? `q:${lastTurn.id}` : null;
+  const speakText = reacting ? reacting.line : (lastTurn?.question ?? '');
+
+  useEffect(() => {
+    sayText.current = speakText;
+  });
+
+  const say = useCallback((text: string) => {
+    setBlocked(false);
+    speak(text, {
+      onStart: () => setSpeaking(true),
+      onEnd: () => setSpeaking(false),
+      onBlocked: () => {
+        setSpeaking(false);
+        setBlocked(true);
+      },
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!speakKey) return;
+    say(sayText.current);
+    return () => {
+      stopSpeaking();
+      setSpeaking(false);
+    };
+  }, [speakKey, say]);
+
+  function toggleVoice() {
+    const next = !voice;
+    setVoice(next);
+    saveVoicePref(next);
+    if (!next) {
+      stopSpeaking();
+      setSpeaking(false);
+    }
+  }
 
   async function run(label: string, action: () => Promise<Interview>, answer?: string) {
     setBusy({ label, answer });
@@ -173,6 +228,48 @@ export default function InterviewPage() {
   const shown = held >= 0 ? view.turns.slice(0, held + 1) : view.turns;
   const free = active && !busy && held < 0 && view.state === 'AWAITING_ANSWER';
 
+  const mood: Mood = busy ? 'thinking' : listening ? 'listening' : (reacting?.mood ?? 'idle');
+  const caption = busy
+    ? 'Reviewing your answer…'
+    : listening
+      ? 'Listening… speak now.'
+      : reacting
+        ? reacting.line
+        : blocked
+          ? 'Press Replay to hear me.'
+          : speaking
+            ? 'Speaking…'
+            : free
+              ? 'Take your time.'
+              : '';
+  const robot = (
+    <div className="flex flex-col items-center gap-3 text-center">
+      <Mate mood={mood} speaking={speaking} />
+      {caption && (
+        <p role="status" className="text-sm leading-snug text-ink-secondary">
+          {caption}
+        </p>
+      )}
+      {voiceOn && !busy && speakText && (
+        <button
+          type="button"
+          onClick={() => {
+            if (speaking) {
+              stopSpeaking();
+              setSpeaking(false);
+            } else {
+              say(speakText);
+            }
+          }}
+          className="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:border-primary/40 hover:text-ink"
+        >
+          {speaking ? <Square className="size-3.5" aria-hidden /> : <RotateCcw className="size-3.5" aria-hidden />}
+          {speaking ? 'Stop' : 'Replay'}
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <div className="relative isolate min-h-screen">
       <Glow />
@@ -199,7 +296,18 @@ export default function InterviewPage() {
             </>
           )}
         </div>
-        <div className="justify-self-end">
+        <div className="flex items-center gap-3 justify-self-end">
+          {supported && (
+            <button
+              type="button"
+              aria-pressed={voiceOn}
+              onClick={toggleVoice}
+              className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-2 text-sm text-ink-secondary transition-colors hover:border-primary/40"
+            >
+              {voiceOn ? <Volume2 className="size-4 text-primary" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
+              Voice {voiceOn ? 'on' : 'off'}
+            </button>
+          )}
           {active ? (
             <Button variant="secondary" size="sm" disabled={!!busy} onClick={endSession}>
               End session
@@ -220,6 +328,7 @@ export default function InterviewPage() {
               focused={turn.id === focusId}
               pendingAnswer={turn.id === current?.id ? busy?.answer : undefined}
               onContinue={turn.id === holdId ? () => setHoldId(null) : undefined}
+              lead={turn.id === focusId ? robot : undefined}
             />
           </div>
         ))}
@@ -279,6 +388,8 @@ export default function InterviewPage() {
                 offline={!online}
                 onSubmit={(text) => void send(current, text)}
                 onSkip={skip}
+                mic={voiceOn && canListen()}
+                onListening={setListening}
               />
             )}
           </div>
