@@ -1,4 +1,4 @@
-package com.mockmate.engine;
+﻿package com.mockmate.engine;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -98,7 +98,7 @@ public class AnswerEvaluator {
         int correctness = score(scores, "correctness");
         int depth = score(scores, "depth");
         int clarity = score(scores, "clarity");
-        String reason = clean(root.get("reason"), 300);
+        String reason = clean(root.get("reason"), 600);
         if (reason.isEmpty()) {
             throw new AiOutputException("reason must be a short sentence.");
         }

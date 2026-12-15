@@ -78,3 +78,7 @@ client_turn_id, better_explanation, ai_calls log.
 - Interview screen shows feedback first, then the next question after Continue.
 - Retry button stays hidden until retry is built (MM-057).
 - An unknown next_action from the AI no longer rejects the review; the code picks a safe value.
+- All app screens follow the mockups and the landing page style. Unbuilt features are marked coming soon or hidden.
+- evaluate-v1 changed: fairer score guide, claims never lower scores, gives an example strong answer.
+
+Interview screen: no claims box, one wide column, old questions fold into one line, reason limit 600 characters. Claims are still checked for the report.

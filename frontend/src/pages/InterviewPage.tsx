@@ -1,9 +1,10 @@
+import { AlertTriangle, WifiOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnswerComposer } from '../components/interview/AnswerComposer';
-import { ClaimsSidebar } from '../components/interview/ClaimsSidebar';
-import { FeedbackCard } from '../components/interview/FeedbackCard';
+import { ChatTurn } from '../components/interview/ChatTurn';
 import { Button } from '../components/ui/Button';
+import { Glow } from '../components/ui/Glow';
 import { Logo } from '../components/ui/Logo';
 import { beginInterview, fetchInterview, finishInterview, skipQuestion, submitAnswer } from '../lib/api/sessions';
 import type { Interview, Turn } from '../lib/api/sessions';
@@ -38,6 +39,29 @@ function useOnline() {
   return online;
 }
 
+function Working({ label }: { label: string }) {
+  return (
+    <div role="status" className="rounded-2xl border border-line bg-surface p-5">
+      <p className="flex items-center gap-3 text-sm text-ink-secondary">
+        <span className="flex gap-1.5" aria-hidden>
+          {[0, 250, 500].map((delay) => (
+            <span
+              key={delay}
+              style={{ animationDelay: `${delay}ms` }}
+              className="size-2 rounded-full bg-primary motion-safe:animate-pulse"
+            />
+          ))}
+        </span>
+        {label}. This can take a minute or two.
+      </p>
+      <div aria-hidden className="mt-4 space-y-2">
+        <div className="h-3 w-11/12 rounded-full bg-line motion-safe:animate-pulse" />
+        <div className="h-3 w-8/12 rounded-full bg-line motion-safe:animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
 export default function InterviewPage() {
   const { id = '' } = useParams();
   const [view, setView] = useState<Interview | null>(null);
@@ -45,9 +69,8 @@ export default function InterviewPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<{ label: string; answer?: string } | null>(null);
   const [holdId, setHoldId] = useState<string | null>(null);
-  const [openIds, setOpenIds] = useState<string[]>([]);
   const sendIds = useRef<Record<string, string>>({});
-  const end = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
   const online = useOnline();
 
   useEffect(() => {
@@ -76,9 +99,11 @@ export default function InterviewPage() {
     };
   }, [id, view, waiting, busy, loadError]);
 
+  // Bring the question in focus to the top of the screen.
+  const focusId = holdId ?? (view?.status === 'active' ? view.turns[view.turns.length - 1]?.id : undefined);
   useEffect(() => {
-    end.current?.scrollIntoView?.({ block: 'end' });
-  }, [view?.turns.length, busy, holdId]);
+    top.current?.scrollIntoView?.({ block: 'start' });
+  }, [focusId]);
 
   async function run(label: string, action: () => Promise<Interview>, answer?: string) {
     setBusy({ label, answer });
@@ -104,9 +129,12 @@ export default function InterviewPage() {
     // The same id is reused on a retry, so one answer is never counted twice.
     const sendId = (sendIds.current[turn.id] ??= crypto.randomUUID());
     const next = await run('Reviewing your answer', () => submitAnswer(id, text, sendId), text);
-    const saved = next?.turns.find((t) => t.id === turn.id);
+    if (!next) return;
+    const saved = next.turns.find((t) => t.id === turn.id);
     if (saved?.answer) clearDraft(turn.id);
-    if (saved?.evalStatus === 'scored') setHoldId(turn.id);
+    if (saved?.evalStatus === 'scored') {
+      setHoldId(turn.id);
+    }
   }
 
   function skip() {
@@ -121,7 +149,8 @@ export default function InterviewPage() {
 
   if (!view) {
     return (
-      <div className="grid min-h-screen place-items-center px-5 text-center">
+      <div className="relative isolate grid min-h-screen place-items-center px-5 text-center">
+        <Glow />
         {loadError ? (
           <div>
             <p role="alert">{loadError}</p>
@@ -130,7 +159,9 @@ export default function InterviewPage() {
             </Link>
           </div>
         ) : (
-          <p className="text-ink-secondary">Preparing your first question. This can take a minute...</p>
+          <div className="w-full max-w-md">
+            <Working label="Preparing your first question" />
+          </div>
         )}
       </div>
     );
@@ -143,8 +174,9 @@ export default function InterviewPage() {
   const free = active && !busy && held < 0 && view.state === 'AWAITING_ANSWER';
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-bg/90 px-5 py-4 backdrop-blur sm:px-10">
+    <div className="relative isolate min-h-screen">
+      <Glow />
+      <header className="sticky top-0 z-20 grid min-h-[76px] grid-cols-[1fr_auto] items-center gap-4 border-b border-line bg-bg/85 px-5 py-3 backdrop-blur sm:px-10 md:grid-cols-[1fr_auto_1fr]">
         <div className="flex items-center gap-5">
           <Logo />
           <div className="border-l border-line pl-5">
@@ -152,137 +184,105 @@ export default function InterviewPage() {
             <p className="text-xs capitalize text-ink-secondary">{view.difficulty}</p>
           </div>
         </div>
-        {view.questionNumber > 0 && (
-          <div className="flex items-center gap-4">
-            <p className="text-sm text-ink-secondary">
-              Question {view.questionNumber} of {view.questionCount}
-            </p>
-            <div className="h-1.5 w-40 overflow-hidden rounded-full bg-line" aria-hidden>
-              <div
-                className="h-full rounded-full bg-primary"
-                style={{ width: `${(view.questionNumber / view.questionCount) * 100}%` }}
-              />
+        <div className="order-last col-span-2 flex items-center justify-center gap-4 md:order-none md:col-span-1">
+          {view.questionNumber > 0 && (
+            <>
+              <p className="text-sm text-ink-secondary">
+                Question {view.questionNumber} of {view.questionCount}
+              </p>
+              <div className="h-1.5 w-56 overflow-hidden rounded-full bg-line" aria-hidden>
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-700"
+                  style={{ width: `${(view.questionNumber / view.questionCount) * 100}%` }}
+                />
+              </div>
+            </>
+          )}
+        </div>
+        <div className="justify-self-end">
+          {active ? (
+            <Button variant="secondary" size="sm" disabled={!!busy} onClick={endSession}>
+              End session
+            </Button>
+          ) : (
+            <Link to="/practice" className="text-sm text-primary underline">
+              Back to Practice
+            </Link>
+          )}
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-5 pb-16 pt-8 sm:px-10">
+        {shown.map((turn) => (
+          <div key={turn.id} ref={turn.id === focusId ? top : undefined} className="scroll-mt-28">
+            <ChatTurn
+              turn={turn}
+              focused={turn.id === focusId}
+              pendingAnswer={turn.id === current?.id ? busy?.answer : undefined}
+              onContinue={turn.id === holdId ? () => setHoldId(null) : undefined}
+            />
+          </div>
+        ))}
+
+        {(busy || waiting) && <Working label={busy?.label ?? 'Working on it'} />}
+        {notice && (
+          <p role="alert" className="text-sm text-danger">
+            {notice}
+          </p>
+        )}
+        {loadError && (
+          <p role="alert" className="text-sm text-danger">
+            {loadError} Refresh the page to try again.
+          </p>
+        )}
+
+        {free && current?.evalStatus === 'failed' && (
+          <div className="rounded-2xl border border-danger/40 bg-danger/10 p-6">
+            <h2 className="flex items-center gap-3 font-semibold">
+              <AlertTriangle className="size-5 text-danger" aria-hidden />
+              We couldn&rsquo;t review that answer
+            </h2>
+            <p className="mt-2 text-sm text-ink-secondary">Your answer is saved. Try again or skip this question.</p>
+            <div className="mt-4 flex gap-3">
+              <Button disabled={!online} onClick={() => void send(current, current.answer ?? '')}>
+                Try again
+              </Button>
+              <Button variant="secondary" disabled={!online} onClick={skip}>
+                Skip question
+              </Button>
             </div>
           </div>
         )}
-        {active ? (
-          <Button variant="secondary" size="sm" disabled={!!busy} onClick={endSession}>
-            End session
-          </Button>
-        ) : (
-          <Link to="/practice" className="text-sm text-primary underline">
-            Back to Practice
-          </Link>
+
+        {!active && held < 0 && (
+          <div className="rounded-2xl border border-primary/40 bg-surface p-8 text-center shadow-glow motion-safe:animate-fade-up">
+            <h2 className="text-3xl font-medium tracking-heading">Session finished</h2>
+            <p className="mt-2 text-sm text-ink-secondary">The full report is the next thing we are building.</p>
+            <Link to="/practice" className="mt-5 inline-block text-primary underline">
+              Start another round
+            </Link>
+          </div>
         )}
-      </header>
 
-      <main className="mx-auto grid max-w-content items-start gap-8 px-5 py-8 lg:grid-cols-[minmax(0,1fr)_330px]">
-        <div className="flex flex-col gap-5">
-          {shown.map((turn) => {
-            const answer = turn.answer ?? (turn.id === current?.id ? busy?.answer : undefined);
-            const open = openIds.includes(turn.id);
-            return (
-              <div key={turn.id} className="flex flex-col gap-5">
-                <div className="max-w-[680px] rounded-xl border border-line bg-surface p-6">
-                  <p className="flex items-center gap-2 text-xs text-ink-secondary">
-                    <span className="size-2 rounded-full bg-violet" aria-hidden />
-                    Interviewer
-                    {turn.followUp && (
-                      <span className="rounded-sm border border-primary/40 px-2 py-0.5 font-semibold text-primary">
-                        Follow-up
-                      </span>
-                    )}
-                  </p>
-                  <p className="mt-3 text-lg">{turn.question}</p>
-                </div>
-                {answer && (
-                  <p className="ml-auto max-w-[620px] whitespace-pre-wrap break-words rounded-xl border border-primary/30 bg-primary/5 p-5 text-sm">
-                    {answer}
-                  </p>
-                )}
-                {turn.evalStatus === 'skipped' && <p className="text-sm text-ink-muted">Question skipped</p>}
-                {turn.feedback && turn.id === holdId && (
-                  <FeedbackCard feedback={turn.feedback} onContinue={() => setHoldId(null)} />
-                )}
-                {turn.feedback && turn.id !== holdId && (
-                  <>
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => setOpenIds((ids) => (open ? ids.filter((x) => x !== turn.id) : [...ids, turn.id]))}
-                      className="flex flex-wrap justify-between gap-3 rounded-lg border border-line px-5 py-4 text-sm"
-                    >
-                      <span className="text-ink-secondary">Feedback ready for question {turn.seq}</span>
-                      <span className="text-primary">{open ? 'Hide feedback' : 'View feedback'}</span>
-                    </button>
-                    {open && <FeedbackCard feedback={turn.feedback} />}
-                  </>
-                )}
-              </div>
-            );
-          })}
-
-          {(busy || waiting) && (
-            <p role="status" className="rounded-lg border border-line bg-surface-raised p-4 text-sm text-ink-secondary">
-              <span className="mr-2 inline-block size-2 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden />
-              {busy?.label ?? 'Working on it'}... this can take a minute or two.
-            </p>
-          )}
-          {notice && (
-            <p role="alert" className="text-sm text-danger">
-              {notice}
-            </p>
-          )}
-          {loadError && (
-            <p role="alert" className="text-sm text-danger">
-              {loadError} Refresh the page to try again.
-            </p>
-          )}
-          {!online && (
-            <p role="alert" className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
-              You are offline. Your draft is kept on this device.
-            </p>
-          )}
-
-          {free && current?.evalStatus === 'failed' && (
-            <div className="rounded-xl border border-danger/40 bg-danger/5 p-6">
-              <h2 className="font-semibold">We couldn&rsquo;t review that answer</h2>
-              <p className="mt-2 text-sm text-ink-secondary">Your answer is saved. Try again or skip this question.</p>
-              <div className="mt-4 flex gap-3">
-                <Button disabled={!online} onClick={() => void send(current, current.answer ?? '')}>
-                  Try again
-                </Button>
-                <Button variant="secondary" disabled={!online} onClick={skip}>
-                  Skip question
-                </Button>
-              </div>
-            </div>
-          )}
-          {free && current?.evalStatus === 'pending' && (
-            <AnswerComposer
-              key={current.id}
-              turnId={current.id}
-              offline={!online}
-              onSubmit={(text) => void send(current, text)}
-              onSkip={skip}
-            />
-          )}
-
-          {!active && held < 0 && (
-            <div className="rounded-xl border border-primary/30 bg-surface p-6">
-              <h2 className="text-xl font-medium">Session finished</h2>
-              <p className="mt-2 text-sm text-ink-secondary">The full report is the next thing we are building.</p>
-              <Link to="/practice" className="mt-4 inline-block text-primary underline">
-                Start another round
-              </Link>
-            </div>
-          )}
-          <div ref={end} />
-        </div>
-
-        <aside className="lg:sticky lg:top-24">
-          <ClaimsSidebar claims={view.claims} />
-        </aside>
+        {(free || !online) && (
+          <div className="space-y-3">
+            {!online && (
+              <p role="alert" className="flex items-center gap-3 rounded-xl border border-warning/40 bg-surface p-4 text-sm">
+                <WifiOff className="size-4 shrink-0 text-warning" aria-hidden />
+                You are offline. Your draft is kept on this device.
+              </p>
+            )}
+            {free && current?.evalStatus === 'pending' && (
+              <AnswerComposer
+                key={current.id}
+                turnId={current.id}
+                offline={!online}
+                onSubmit={(text) => void send(current, text)}
+                onSkip={skip}
+              />
+            )}
+          </div>
+        )}
       </main>
     </div>
   );

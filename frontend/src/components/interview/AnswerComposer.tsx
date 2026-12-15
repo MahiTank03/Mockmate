@@ -19,10 +19,10 @@ export function AnswerComposer({ turnId, offline, onSubmit, onSkip }: Props) {
   }
 
   return (
-    <div className="rounded-xl border border-primary/30 bg-surface p-4">
+    <div className="rounded-2xl border border-primary/40 bg-surface p-5 shadow-glow sm:p-6">
       <textarea
         aria-label="Your answer"
-        rows={4}
+        rows={9}
         maxLength={2000}
         value={text}
         placeholder="Type your answer..."
@@ -33,19 +33,19 @@ export function AnswerComposer({ turnId, offline, onSubmit, onSkip }: Props) {
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send();
         }}
-        className="w-full resize-y rounded-md border border-line-strong bg-surface-raised p-4 text-[15px] text-ink outline-none focus:border-primary"
+        className="w-full resize-y rounded-xl border border-line-strong bg-surface-raised p-4 text-base leading-relaxed text-ink outline-none transition-colors focus:border-primary"
       />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-secondary">
           {text ? 'Draft saved · ' : ''}
-          {text.length} / 2000
+          <span className="font-mono">{text.length} / 2000</span>
         </p>
         <div className="flex items-center gap-3">
           <span className="hidden text-sm text-ink-muted sm:inline">Ctrl + Enter to send</span>
           <Button variant="ghost" disabled={offline} onClick={onSkip}>
             Skip question
           </Button>
-          <Button disabled={!ready} onClick={send}>
+          <Button size="lg" disabled={!ready} onClick={send}>
             Submit answer
             <ArrowRight className="size-4" aria-hidden />
           </Button>

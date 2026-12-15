@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import { Glow } from '../ui/Glow';
 import { MobileDrawer, SidebarContent } from './Sidebar';
 import { TopBar } from './TopBar';
 
 export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="relative isolate min-h-screen lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+      <Glow />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-4 focus:py-2 focus:font-semibold focus:text-primary-on"
