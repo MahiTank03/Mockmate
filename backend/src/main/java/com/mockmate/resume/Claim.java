@@ -29,7 +29,7 @@ public class Claim {
     @Column(name = "project_name")
     private String projectName;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
     protected Claim() {} // for JPA
@@ -47,4 +47,7 @@ public class Claim {
     public String getText() { return text; }
     public String getKind() { return kind; }
     public String getProjectName() { return projectName; }
+
+    /** Only used to keep the list order when a claim is kept on re-confirm. */
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

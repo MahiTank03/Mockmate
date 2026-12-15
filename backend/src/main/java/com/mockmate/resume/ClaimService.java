@@ -4,7 +4,12 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -35,7 +40,10 @@ public class ClaimService {
         return claims.findByResumeIdOrderByCreatedAt(resumeId);
     }
 
-    /** Replaces the claims using the confirmed resume. */
+    /**
+     * Builds the claim list from the confirmed resume. A claim that is unchanged keeps its row,
+     * so nothing that points at it is lost. Only changed claims are removed or added.
+     */
     public List<Claim> generate(UUID userId, UUID resumeId) {
         if (!owned(userId, resumeId).isConfirmed()) {
             throw new ApiException(HttpStatus.CONFLICT, "resume_not_confirmed", "Confirm your resume first.");
@@ -43,20 +51,39 @@ public class ClaimService {
         ParsedResume data = ResumeData.fromStored(resumes.findParsedJson(resumeId, userId).orElse(null));
         List<ClaimExtractor.Draft> drafts = extractor.extract(data);
         Instant now = clock.instant();
-        List<Claim> rows = new ArrayList<>();
-        for (int i = 0; i < drafts.size(); i++) {
-            ClaimExtractor.Draft d = drafts.get(i);
-            // One microsecond apart keeps the list order stable.
-            rows.add(new Claim(resumeId, d.text(), d.kind(), d.projectName(), now.plus(i, ChronoUnit.MICROS)));
-        }
         return tx.execute(status -> {
-            claims.deleteAll(claims.findByResumeIdOrderByCreatedAt(resumeId));
-            return claims.saveAll(rows);
+            List<Claim> old = claims.findByResumeIdOrderByCreatedAt(resumeId);
+            Map<String, Claim> oldByKey = new HashMap<>();
+            for (Claim c : old) {
+                oldByKey.putIfAbsent(key(c.getText(), c.getKind(), c.getProjectName()), c);
+            }
+            Set<UUID> kept = new HashSet<>();
+            List<Claim> result = new ArrayList<>();
+            for (int i = 0; i < drafts.size(); i++) {
+                ClaimExtractor.Draft d = drafts.get(i);
+                // One microsecond apart keeps the list order stable.
+                Instant stamp = now.plus(i, ChronoUnit.MICROS);
+                Claim existing = oldByKey.get(key(d.text(), d.kind(), d.projectName()));
+                if (existing != null && kept.add(existing.getId())) {
+                    existing.setCreatedAt(stamp);
+                    result.add(existing);
+                } else {
+                    result.add(new Claim(resumeId, d.text(), d.kind(), d.projectName(), stamp));
+                }
+            }
+            List<Claim> gone = old.stream().filter(c -> !kept.contains(c.getId())).toList();
+            claims.deleteAll(gone);
+            return claims.saveAll(result);
         });
     }
 
     public void delete(UUID userId, UUID claimId) {
         claims.delete(claims.findOwned(claimId, userId).orElseThrow(ApiException::notFound));
+    }
+
+    private static String key(String text, String kind, String project) {
+        return text.toLowerCase(Locale.ROOT) + "|" + kind + "|"
+                + (project == null ? "" : project.toLowerCase(Locale.ROOT));
     }
 
     private Resume owned(UUID userId, UUID resumeId) {

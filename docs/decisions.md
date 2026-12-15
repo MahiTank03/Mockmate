@@ -84,3 +84,5 @@ client_turn_id, better_explanation, ai_calls log.
 Interview screen: no claims box, one wide column, old questions fold into one line, reason limit 600 characters. Claims are still checked for the report.
 
 Voice interviewer: robot Mate beside each question. Browser speech only (speaks questions, reacts to the score with fixed lines, mic types the answer, user presses Submit). No audio is stored by MockMate. Chrome may send mic audio to Google. A natural hosted voice can come later.
+
+- 15 Dec: claim_status keeps its own claim text and survives claim deletion (claim_id nullable, ON DELETE SET NULL). Re-confirm keeps unchanged claims. Schema changes now go in new migration files (V2, V3...), never in V1. Delete resume in Settings must also decide what happens to these copies (later).

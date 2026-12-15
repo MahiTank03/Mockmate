@@ -1,4 +1,4 @@
-package com.mockmate.engine;
+﻿package com.mockmate.engine;
 
 import java.util.List;
 import java.util.Locale;
@@ -90,7 +90,7 @@ public class InterviewRepository {
     }
 
     public Map<UUID, ClaimRow> statuses(UUID sessionId) {
-        return jdbc.query("SELECT claim_id, status, evidence FROM claim_status WHERE session_id = ?",
+        return jdbc.query("SELECT claim_id, status, evidence FROM claim_status WHERE session_id = ? AND claim_id IS NOT NULL",
                         (rs, n) -> new ClaimRow(rs.getObject("claim_id", UUID.class),
                                 ClaimStatus.valueOf(rs.getString("status").toUpperCase(Locale.ROOT)),
                                 rs.getString("evidence")),
