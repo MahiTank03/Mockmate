@@ -75,3 +75,6 @@ client_turn_id, better_explanation, ai_calls log.
 - Project round judges all claims; other rounds judge only the topic's claim.
 - A session with no reviewed answer ends as abandoned (it still counts in the daily cap).
 - Edited evaluate-v1 before real use: the 0,0,0 example made the small model score 0.
+- Interview screen shows feedback first, then the next question after Continue.
+- Retry button stays hidden until retry is built (MM-057).
+- An unknown next_action from the AI no longer rejects the review; the code picks a safe value.
