@@ -2,7 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { AppShell } from './components/shell/AppShell';
 import ComingSoon from './pages/ComingSoon';
-import DashboardPlaceholder from './pages/DashboardPlaceholder';
+import DashboardPage from './pages/DashboardPage';
 import DesignPreview from './pages/DesignPreview';
 import HistoryPage from './pages/HistoryPage';
 import InterviewPage from './pages/InterviewPage';
@@ -46,7 +46,7 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/dashboard" element={<DashboardPlaceholder />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/session/:id/report" element={<ReportPage />} />
         <Route path="/resume" element={<ResumePage />} />
