@@ -4,6 +4,7 @@ import { AppShell } from './components/shell/AppShell';
 import ComingSoon from './pages/ComingSoon';
 import DashboardPlaceholder from './pages/DashboardPlaceholder';
 import DesignPreview from './pages/DesignPreview';
+import HistoryPage from './pages/HistoryPage';
 import InterviewPage from './pages/InterviewPage';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
@@ -49,10 +50,7 @@ export default function App() {
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/session/:id/report" element={<ReportPage />} />
         <Route path="/resume" element={<ResumePage />} />
-        <Route
-          path="/history"
-          element={<SectionPlaceholder title="Past sessions" text="Your finished sessions will be listed here." />}
-        />
+        <Route path="/history" element={<HistoryPage />} />
         <Route
           path="/jd"
           element={<SectionPlaceholder title="Match a job description" text="See which required skills your resume already covers." />}
