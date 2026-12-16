@@ -1,10 +1,11 @@
-import { AlertTriangle, ArrowRight, Check, Lightbulb } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, GitBranch, Layers, Target } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { arrowSlide, primaryLink } from '../components/landing/landingStyles';
 import { ClaimsReport } from '../components/report/ClaimsReport';
 import { ScoreRing } from '../components/report/ScoreRing';
 import { TopicBreakdown } from '../components/report/TopicBreakdown';
+import { Button } from '../components/ui/Button';
 import { ApiError } from '../lib/api/client';
 import { fetchReport } from '../lib/api/report';
 import type { Report } from '../lib/api/report';
@@ -15,6 +16,12 @@ const roundNames: Record<string, string> = {
   project: 'Project deep-dive',
   dsa: 'DSA discussion',
 };
+
+const stepStyles = [
+  { Icon: GitBranch, tone: 'border-violet/40 bg-violet/10 text-violet' },
+  { Icon: Layers, tone: 'border-primary/40 bg-primary/10 text-primary' },
+  { Icon: Target, tone: 'border-danger/40 bg-danger/10 text-danger' },
+];
 
 function dateOf(iso: string | null): string | null {
   if (!iso) return null;
@@ -62,18 +69,18 @@ function ReportView({ id }: { id: string }) {
   }
 
   const date = dateOf(report.endedAt);
-  const meta = [roundNames[report.round] ?? report.round, date, `${report.answered} ${report.answered === 1 ? 'answer' : 'answers'} reviewed`]
+  const meta = [roundNames[report.round] ?? report.round, date, `${report.asked} ${report.asked === 1 ? 'question' : 'questions'}`]
     .filter(Boolean)
     .join(' · ');
 
   return (
     <div className="space-y-10">
-      <section className="rounded-2xl border border-primary/30 bg-surface p-6 shadow-glow sm:p-8">
-        <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
+      <section className="rounded-2xl border border-primary/40 bg-surface p-6 sm:p-8">
+        <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:gap-8">
           <ScoreRing value={report.overall} />
           <div className="min-w-0 flex-1">
-            <p className="text-sm text-ink-secondary">{meta}</p>
-            <h1 className="mt-2 text-3xl font-medium tracking-heading sm:text-4xl">{report.headline}</h1>
+            <p className="text-xs text-ink-secondary">{meta}</p>
+            <h1 className="mt-2 text-3xl font-medium tracking-heading sm:text-4xl lg:text-5xl">{report.headline}</h1>
             <p className="mt-3 max-w-xl text-ink-secondary">{report.summary}</p>
           </div>
           <Link to="/practice" className={`${primaryLink} shrink-0`}>
@@ -105,7 +112,7 @@ function ReportView({ id }: { id: string }) {
                 ))}
               </ul>
               {report.weaknesses.length > 0 && (
-                <ul className="mt-5 space-y-3 border-t border-line pt-5 text-sm">
+                <ul className={`space-y-3 text-sm ${report.strengths.length > 0 ? 'mt-5 border-t border-line pt-5' : 'mt-5'}`}>
                   {report.weaknesses.map((w) => (
                     <li key={w} className="flex gap-3">
                       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
@@ -119,22 +126,36 @@ function ReportView({ id }: { id: string }) {
         </section>
       </div>
 
+      <section aria-labelledby="retry-heading" className="rounded-2xl border border-line bg-surface p-6">
+        <h2 id="retry-heading" className="text-xl font-medium">
+          Retry improvements
+        </h2>
+        <p className="mt-2 text-sm text-ink-secondary">
+          Retrying a question and comparing both attempts side by side is coming soon.
+        </p>
+      </section>
+
       {report.nextSteps.length > 0 && (
         <section aria-labelledby="next-heading">
           <h2 id="next-heading" className="text-2xl font-medium tracking-heading">
             Next steps
           </h2>
-          <p className="mt-1 text-sm text-ink-secondary">One-click practice for each step is coming soon.</p>
           <ul className="mt-4 grid gap-4 md:grid-cols-3">
-            {report.nextSteps.map((s) => (
-              <li key={s.title} className="rounded-2xl border border-line bg-surface p-5">
-                <span className="grid size-10 place-items-center rounded-lg border border-primary/40 bg-primary/10 text-primary">
-                  <Lightbulb className="size-5" aria-hidden />
-                </span>
-                <h3 className="mt-4 font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{s.text}</p>
-              </li>
-            ))}
+            {report.nextSteps.map((s, i) => {
+              const { Icon, tone } = stepStyles[i % stepStyles.length];
+              return (
+                <li key={s.title} className="flex flex-col rounded-2xl border border-line bg-surface p-5">
+                  <span className={`grid size-10 place-items-center rounded-lg border ${tone}`}>
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <h3 className="mt-4 font-semibold">{s.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-secondary">{s.text}</p>
+                  <Button variant="secondary" size="sm" disabled className="mt-4 self-start">
+                    Practise this · soon
+                  </Button>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
