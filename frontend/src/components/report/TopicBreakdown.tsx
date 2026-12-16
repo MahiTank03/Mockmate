@@ -1,10 +1,10 @@
 import type { ReportTopic } from '../../lib/api/report';
 
-export function TopicBreakdown({ topics }: { topics: ReportTopic[] }) {
+export function TopicBreakdown({ topics, title = 'Topic breakdown' }: { topics: ReportTopic[]; title?: string }) {
   return (
     <section aria-labelledby="topics-heading" className="rounded-2xl border border-line bg-surface p-6">
       <h2 id="topics-heading" className="text-xl font-medium">
-        Topic breakdown
+        {title}
       </h2>
       {topics.length === 0 ? (
         <p className="mt-4 text-sm text-ink-secondary">No reviewed answers yet.</p>

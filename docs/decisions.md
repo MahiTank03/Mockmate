@@ -92,3 +92,5 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - 15 Dec: report page is /session/:id/report inside the app shell. It shows real data only; retry table and Practise this buttons are hidden until retry is built. Finished-session card links to it.
 
 - 16 Dec: History lists finished and abandoned sessions (not active), newest first, 10 per page, filters round and days (0, 7, 30, 90). Claims defended = supported out of claims really tested; shows a dash when none were tested. GET /api/v1/sessions/active lets Practice offer Resume for a running interview.
+
+- 16 Dec: dashboard uses completed sessions only. Claims defended = newest result per claim text. Readiness: under 3 sessions Early data; from 3 it compares the latest 3 scores with the earlier ones (Improving / Steady / Slipping, 0.5 threshold). Retry improvement card is marked coming soon until retry exists.
