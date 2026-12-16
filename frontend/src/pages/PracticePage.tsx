@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Code, GitBranch, Target, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button } from '../components/ui/Button';
+import { ActiveSessionBanner } from '../components/practice/ActiveSessionBanner'; import { Button } from '../components/ui/Button';
 import { Segmented } from '../components/ui/Segmented';
 import { createSession, fetchToday } from '../lib/api/sessions';
 import type { Today } from '../lib/api/sessions';
@@ -59,7 +59,7 @@ export default function PracticePage() {
         <p className="mt-2 text-ink-secondary">Questions are built from your confirmed resume.</p>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ActiveSessionBanner /><div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {rounds.map(({ id, title, text, Icon, tone }, i) => {
           const selected = round === id;
           return (

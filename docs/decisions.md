@@ -90,3 +90,5 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - 15 Dec: every new session saves all resume claims as untested in claim_status. Report headline and summary are made by code from real scores (no extra AI call). A topic needs 2 scored answers before the report shows a number. Report API: GET /api/v1/sessions/{id}/report (409 session_active while the session is running). Retry table and Practise this buttons stay hidden until retry is built.
 
 - 15 Dec: report page is /session/:id/report inside the app shell. It shows real data only; retry table and Practise this buttons are hidden until retry is built. Finished-session card links to it.
+
+- 16 Dec: History lists finished and abandoned sessions (not active), newest first, 10 per page, filters round and days (0, 7, 30, 90). Claims defended = supported out of claims really tested; shows a dash when none were tested. GET /api/v1/sessions/active lets Practice offer Resume for a running interview.
