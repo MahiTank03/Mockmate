@@ -1,11 +1,15 @@
 import { House, ShieldCheck } from 'lucide-react';
 import { useEffect } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Logo } from '../ui/Logo';
 import { NAV_ITEMS } from './navItems';
 
 /** Logo, the six links, a Home link and the "Your data" note. Used by the desktop sidebar and the phone drawer. */
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { pathname } = useLocation();
+  // A report belongs to History, so History stays lit while you read one.
+  const onReport = /^\/session\/[^/]+\/report\/?$/.test(pathname);
+
   return (
     <div className="flex h-full flex-col px-4 pb-5 pt-6">
       <div className="px-2">
@@ -20,7 +24,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             className={({ isActive }) =>
               `group relative flex h-11 items-center gap-3 rounded-md px-4 text-[15px] font-medium transition-colors ${
-                isActive
+                isActive || (to === '/history' && onReport)
                   ? 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/25 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary'
                   : 'text-ink-secondary hover:bg-surface-raised hover:text-ink'
               }`
