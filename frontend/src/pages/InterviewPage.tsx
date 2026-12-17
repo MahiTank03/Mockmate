@@ -7,6 +7,8 @@ import { Mate } from '../components/interview/Mate';
 import { Button } from '../components/ui/Button';
 import { Glow } from '../components/ui/Glow';
 import { Logo } from '../components/ui/Logo';
+import { fetchRetries, retryQuestion } from '../lib/api/retries';
+import type { RetryAttempt } from '../lib/api/retries';
 import { beginInterview, fetchInterview, finishInterview, skipQuestion, submitAnswer } from '../lib/api/sessions';
 import type { Interview, Turn } from '../lib/api/sessions';
 import { clearDraft } from '../lib/draft';
@@ -28,6 +30,9 @@ async function load(id: string) {
 }
 
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Try again.');
+
+const byTurn = (list: RetryAttempt[]): Record<string, RetryAttempt> =>
+  Object.fromEntries(list.map((a) => [a.turnId, a]));
 
 function useOnline() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -73,6 +78,8 @@ export default function InterviewPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<{ label: string; answer?: string } | null>(null);
   const [holdId, setHoldId] = useState<string | null>(null);
+  const [retries, setRetries] = useState<Record<string, RetryAttempt>>({});
+  const [retryingId, setRetryingId] = useState<string | null>(null);
   const sendIds = useRef<Record<string, string>>({});
   const top = useRef<HTMLDivElement>(null);
   const online = useOnline();
@@ -89,6 +96,17 @@ export default function InterviewPage() {
     load(id)
       .then((v) => live && setView(v))
       .catch((e) => live && setLoadError(messageOf(e)));
+    return () => {
+      live = false;
+    };
+  }, [id]);
+
+  // Retries made earlier in this session (for example before a page reload).
+  useEffect(() => {
+    let live = true;
+    fetchRetries(id)
+      .then((r) => live && setRetries(byTurn(r.retries)))
+      .catch(() => undefined);
     return () => {
       live = false;
     };
@@ -115,6 +133,15 @@ export default function InterviewPage() {
   useEffect(() => {
     top.current?.scrollIntoView?.({ block: 'start' });
   }, [focusId]);
+
+  // Scroll to the retry box when it opens, and to the comparison when it appears.
+  useEffect(() => {
+    if (retryingId) document.getElementById('retry-box')?.scrollIntoView?.({ block: 'center' });
+  }, [retryingId]);
+  const comparedId = holdId && retries[holdId] ? holdId : null;
+  useEffect(() => {
+    if (comparedId) document.getElementById('retry-compare')?.scrollIntoView?.({ block: 'nearest' });
+  }, [comparedId]);
 
   // What the robot says: a reaction while feedback is held, otherwise the open question.
   const lastTurn = view?.turns[view.turns.length - 1];
@@ -192,6 +219,31 @@ export default function InterviewPage() {
     }
   }
 
+  /** The second attempt at a question that was already reviewed. */
+  async function sendRetry(turn: Turn, text: string) {
+    const sendId = (sendIds.current[`retry-${turn.id}`] ??= crypto.randomUUID());
+    setBusy({ label: 'Reviewing your retry' });
+    setNotice(null);
+    try {
+      const attempt = await retryQuestion(id, turn.id, text, sendId);
+      setRetries((prev) => ({ ...prev, [turn.id]: attempt }));
+      clearDraft(`retry-${turn.id}`);
+      setRetryingId(null);
+    } catch (e) {
+      setNotice(messageOf(e));
+      try {
+        // The server may know about a retry we missed, for example "already retried".
+        const fresh = byTurn((await fetchRetries(id)).retries);
+        setRetries(fresh);
+        if (fresh[turn.id]) setRetryingId(null);
+      } catch {
+        // The message above is enough.
+      }
+    } finally {
+      setBusy(null);
+    }
+  }
+
   function skip() {
     void run('Writing the next question', () => skipQuestion(id));
   }
@@ -199,6 +251,7 @@ export default function InterviewPage() {
   function endSession() {
     if (!window.confirm('End this session now?')) return;
     setHoldId(null);
+    setRetryingId(null);
     void run('Ending the session', () => finishInterview(id));
   }
 
@@ -230,7 +283,9 @@ export default function InterviewPage() {
 
   const mood: Mood = busy ? 'thinking' : listening ? 'listening' : (reacting?.mood ?? 'idle');
   const caption = busy
-    ? 'Reviewing your answer…'
+    ? busy.label === 'Reviewing your retry'
+      ? 'Reviewing your retry…'
+      : 'Reviewing your answer…'
     : listening
       ? 'Listening… speak now.'
       : reacting
@@ -321,17 +376,51 @@ export default function InterviewPage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-5 px-5 pb-16 pt-8 sm:px-10">
-        {shown.map((turn) => (
-          <div key={turn.id} ref={turn.id === focusId ? top : undefined} className="scroll-mt-28">
-            <ChatTurn
-              turn={turn}
-              focused={turn.id === focusId}
-              pendingAnswer={turn.id === current?.id ? busy?.answer : undefined}
-              onContinue={turn.id === holdId ? () => setHoldId(null) : undefined}
-              lead={turn.id === focusId ? robot : undefined}
-            />
-          </div>
-        ))}
+        {shown.map((turn) => {
+          const isHeld = turn.id === holdId;
+          const canRetry =
+            active && !busy && isHeld && turn.evalStatus === 'scored' && !retries[turn.id] && retryingId !== turn.id;
+          return (
+            <div key={turn.id} ref={turn.id === focusId ? top : undefined} className="scroll-mt-28">
+              <ChatTurn
+                turn={turn}
+                focused={turn.id === focusId}
+                pendingAnswer={turn.id === current?.id ? busy?.answer : undefined}
+                onContinue={
+                  isHeld
+                    ? () => {
+                        setHoldId(null);
+                        setRetryingId(null);
+                      }
+                    : undefined
+                }
+                lead={turn.id === focusId ? robot : undefined}
+                attempt={retries[turn.id]}
+                onRetry={canRetry ? () => setRetryingId(turn.id) : undefined}
+                retryBox={
+                  isHeld && retryingId === turn.id && !retries[turn.id] && !busy ? (
+                    <div id="retry-box" className="scroll-mt-28">
+                      <p className="mb-3 text-sm text-ink-secondary">
+                        Try this question again. Use the feedback above to make your answer stronger.
+                      </p>
+                      <AnswerComposer
+                        key={`retry-${turn.id}`}
+                        turnId={`retry-${turn.id}`}
+                        offline={!online}
+                        submitLabel="Submit retry"
+                        skipLabel="Cancel"
+                        onSubmit={(text) => void sendRetry(turn, text)}
+                        onSkip={() => setRetryingId(null)}
+                        mic={voiceOn && canListen()}
+                        onListening={setListening}
+                      />
+                    </div>
+                  ) : undefined
+                }
+              />
+            </div>
+          );
+        })}
 
         {(busy || waiting) && <Working label={busy?.label ?? 'Working on it'} />}
         {notice && (
@@ -366,7 +455,10 @@ export default function InterviewPage() {
         {!active && held < 0 && (
           <div className="rounded-2xl border border-primary/40 bg-surface p-8 text-center shadow-glow motion-safe:animate-fade-up">
             <h2 className="text-3xl font-medium tracking-heading">Session finished</h2>
-            <p className="mt-2 text-sm text-ink-secondary">Your report is ready.</p><Link to={`/session/${id}/report`} className="mt-5 mr-5 inline-block font-semibold text-primary underline">View your report</Link>
+            <p className="mt-2 text-sm text-ink-secondary">Your report is ready.</p>
+            <Link to={`/session/${id}/report`} className="mt-5 mr-5 inline-block font-semibold text-primary underline">
+              View your report
+            </Link>
             <Link to="/practice" className="mt-5 inline-block text-primary underline">
               Start another round
             </Link>

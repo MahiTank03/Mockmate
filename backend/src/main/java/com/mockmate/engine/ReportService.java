@@ -27,10 +27,14 @@ public class ReportService {
 
     public record Step(String title, String text) {}
 
+    /** One question that was retried. first and second are the average of the three scores. */
+    public record RetryResult(String question, double first, double second, double change) {}
+
     public record Report(UUID id, String round, String difficulty, String status, String endedAt, int asked,
                          int answered, Double overall, String headline, String summary, int claimsTotal,
                          int claimsDefended, List<ClaimResult> claims, List<Topic> topics,
-                         List<String> strengths, List<String> weaknesses, List<Step> nextSteps) {}
+                         List<String> strengths, List<String> weaknesses, List<Step> nextSteps,
+                         List<RetryResult> retries) {}
 
     private record Head(Double overall, String endedAt) {}
 
@@ -60,6 +64,7 @@ public class ReportService {
                 (RowCallbackHandler) rs -> tags.put(rs.getObject("id", UUID.class), rs.getString("topic")),
                 sessionId);
 
+        // repo.turns() leaves retries out, so every number below is about first attempts.
         List<InterviewRepository.TurnRow> turns = repo.turns(sessionId);
         List<Scored> scored = new ArrayList<>();
         for (InterviewRepository.TurnRow t : turns) {
@@ -101,7 +106,30 @@ public class ReportService {
                 head.overall(), headline(head.overall(), toFix),
                 n == 0 ? "No answers were reviewed in this session." : summary(sumC / n, sumD / n, sumL / n),
                 claims.size(), defended, claims, topics,
-                strengths(scored), weaknesses(scored), nextSteps(claims, topics));
+                strengths(scored), weaknesses(scored), nextSteps(claims, topics), retries(sessionId));
+    }
+
+    /** Questions that were retried in this session, with the first and second attempt scores. */
+    private List<RetryResult> retries(UUID sessionId) {
+        return jdbc.query("SELECT o.question AS question, "
+                        + "((o.scores->>'correctness')::numeric + (o.scores->>'depth')::numeric "
+                        + "+ (o.scores->>'clarity')::numeric) / 3 AS first_try, "
+                        + "((r.scores->>'correctness')::numeric + (r.scores->>'depth')::numeric "
+                        + "+ (r.scores->>'clarity')::numeric) / 3 AS second_try "
+                        + "FROM turns r JOIN turns o ON o.id = r.retry_of "
+                        + "WHERE r.session_id = ? AND r.eval_status = 'scored' AND o.eval_status = 'scored' "
+                        + "ORDER BY o.seq",
+                (rs, n) -> {
+                    double first = rs.getBigDecimal("first_try").doubleValue();
+                    double second = rs.getBigDecimal("second_try").doubleValue();
+                    return new RetryResult(rs.getString("question"), round1(first), round1(second),
+                            round1(second - first));
+                },
+                sessionId);
+    }
+
+    private static double round1(double value) {
+        return Math.round(value * 10) / 10.0;
     }
 
     static boolean isWeak(String status) {

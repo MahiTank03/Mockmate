@@ -13,9 +13,20 @@ interface Props {
   /** Show the microphone button. */
   mic?: boolean;
   onListening?: (listening: boolean) => void;
+  skipLabel?: string;
+  submitLabel?: string;
 }
 
-export function AnswerComposer({ turnId, offline, onSubmit, onSkip, mic = false, onListening }: Props) {
+export function AnswerComposer({
+  turnId,
+  offline,
+  onSubmit,
+  onSkip,
+  mic = false,
+  onListening,
+  skipLabel = 'Skip question',
+  submitLabel = 'Submit answer',
+}: Props) {
   const [text, setText] = useState(() => readDraft(turnId));
   const [listening, setListening] = useState(false);
   const [micNote, setMicNote] = useState('');
@@ -108,11 +119,11 @@ export function AnswerComposer({ turnId, offline, onSubmit, onSkip, mic = false,
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden text-sm text-ink-muted sm:inline">Ctrl + Enter to send</span>
-          <Button variant="ghost" disabled={offline} onClick={onSkip}>
-            Skip question
+          <Button variant="ghost" disabled={offline && skipLabel === 'Skip question'} onClick={onSkip}>
+            {skipLabel}
           </Button>
           <Button size="lg" disabled={!ready} onClick={send}>
-            Submit answer
+            {submitLabel}
             <ArrowRight className="size-4" aria-hidden />
           </Button>
         </div>

@@ -70,7 +70,7 @@ public class HistoryService {
         pageArgs.add(offset(current));
         List<Item> items = jdbc.query(
                 "SELECT s.id, s.round_type, s.difficulty, s.status, s.started_at, s.ended_at, s.overall_score, "
-                        + "(SELECT count(*) FROM turns t WHERE t.session_id = s.id AND t.eval_status = 'scored') AS answered, "
+                        + "(SELECT count(*) FROM turns t WHERE t.session_id = s.id AND t.eval_status = 'scored' AND t.retry_of IS NULL) AS answered, "
                         + "(SELECT count(*) FROM claim_status c WHERE c.session_id = s.id AND c.status = 'supported') AS defended, "
                         + "(SELECT count(*) FROM claim_status c WHERE c.session_id = s.id AND c.status <> 'untested') AS tested "
                         + "FROM sessions s WHERE " + where + " ORDER BY s.started_at DESC LIMIT ? OFFSET ?",

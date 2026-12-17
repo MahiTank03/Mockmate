@@ -27,11 +27,13 @@ public class DashboardService {
     public record Dashboard(int sessionsCompleted, int sessionsThisWeek, Double averageScore, String averageNote,
                             int claimsDefended, int claimsTested, String lastSessionAt, List<Point> trend,
                             List<ReportService.Topic> topics, Readiness readiness,
-                            List<ReportService.Step> nextSteps) {}
+                            List<ReportService.Step> nextSteps, Double retryImprovement, int retriedQuestions) {}
 
     private record Done(double overall, Instant started, Instant ended) {}
 
     private record LatestClaim(String text, String status, String better) {}
+
+    private record RetryStats(int count, Double gain) {}
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
@@ -65,10 +67,28 @@ public class DashboardService {
         int defended = (int) claims.stream().filter(c -> "supported".equals(c.status())).count();
 
         List<ReportService.Topic> topics = topics(userId);
+        RetryStats retry = retryStats(userId);
 
         return new Dashboard(done.size(), thisWeek, scores.isEmpty() ? null : round1(mean(scores)),
                 scores.isEmpty() ? null : averageNote(scores), defended, claims.size(), lastEnded, trend, topics,
-                readiness(scores), nextSteps(claims, topics));
+                readiness(scores), nextSteps(claims, topics),
+                retry.gain() == null ? null : round1(retry.gain()), retry.count());
+    }
+
+    private static String avgOf(String alias) {
+        return "((" + alias + ".scores->>'correctness')::numeric + (" + alias + ".scores->>'depth')::numeric + ("
+                + alias + ".scores->>'clarity')::numeric) / 3";
+    }
+
+    /** Average gain from first try to second try, over every retried question in finished sessions. */
+    private RetryStats retryStats(UUID userId) {
+        return jdbc.queryForObject("SELECT count(*) AS n, avg(" + avgOf("r") + " - " + avgOf("o") + ") AS gain "
+                        + "FROM turns r JOIN turns o ON o.id = r.retry_of JOIN sessions s ON s.id = r.session_id "
+                        + "WHERE s.user_id = ? AND s.status = 'completed' "
+                        + "AND r.eval_status = 'scored' AND o.eval_status = 'scored'",
+                (rs, n) -> new RetryStats(rs.getInt("n"),
+                        rs.getBigDecimal("gain") == null ? null : rs.getBigDecimal("gain").doubleValue()),
+                userId);
     }
 
     /** The newest result for each tested claim, so a claim you fixed is not counted against you twice. */
@@ -88,7 +108,8 @@ public class DashboardService {
         jdbc.query("SELECT coalesce(t.topic_tags[1], 'Other') AS topic, CAST(t.scores AS text) AS scores, "
                         + "t.reason AS reason, CAST(t.feedback AS text) AS feedback "
                         + "FROM turns t JOIN sessions s ON s.id = t.session_id "
-                        + "WHERE s.user_id = ? AND s.status = 'completed' AND t.eval_status = 'scored'",
+                        + "WHERE s.user_id = ? AND s.status = 'completed' AND t.eval_status = 'scored' "
+                        + "AND t.retry_of IS NULL",
                 (org.springframework.jdbc.core.RowCallbackHandler) rs -> {
                     InterviewView.Feedback f = EngineJson.readFeedback(rs.getString("scores"),
                             rs.getString("reason"), rs.getString("feedback"));

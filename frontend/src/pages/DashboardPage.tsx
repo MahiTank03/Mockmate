@@ -9,6 +9,7 @@ import { TopicBreakdown } from '../components/report/TopicBreakdown';
 import { Button } from '../components/ui/Button';
 import { fetchDashboard } from '../lib/api/dashboard';
 import type { Dashboard } from '../lib/api/dashboard';
+import { formatDelta } from '../lib/attempts';
 import { daysAgoText } from '../lib/relativeDay';
 import { firstName, greetingFor } from '../lib/userDisplay';
 
@@ -105,6 +106,7 @@ export default function DashboardPage() {
   }
 
   const { readiness } = data;
+  const retried = data.retriedQuestions;
 
   return (
     <div className="space-y-6">
@@ -137,10 +139,13 @@ export default function DashboardPage() {
         <StatCard
           Icon={RefreshCw}
           label="Retry improvement"
-          value="Coming soon"
-          note="Retry a question to see your gain here."
+          value={data.retryImprovement === null ? '—' : formatDelta(data.retryImprovement)}
+          note={
+            retried > 0
+              ? `Average change over ${retried} retried ${retried === 1 ? 'question' : 'questions'}`
+              : 'Retry a question to see your gain here.'
+          }
           tone="text-success"
-          soon
         />
         <StatCard
           Icon={Flag}

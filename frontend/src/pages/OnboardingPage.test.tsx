@@ -77,7 +77,7 @@ describe('OnboardingPage', () => {
   });
 
   it('saves the trimmed profile and moves to the consent step', async () => {
-    const spy = setup((url, init) =>
+    const spy = setup((_url, init) =>
       init?.method === 'PUT'
         ? json(200, { ...baseMe, targetRole: 'Backend developer', experienceLevel: 'student', onboardingStep: 2 })
         : json(200, baseMe),
@@ -106,8 +106,8 @@ describe('OnboardingPage', () => {
   });
 
   it('sends the consent and moves to the resume step', async () => {
-    const spy = setup((url, init) =>
-      init?.method === 'POST' && url.endsWith('/me/consent')
+    const spy = setup((_url, init) =>
+      init?.method === 'POST' && _url.endsWith('/me/consent')
         ? json(200, { ...baseMe, onboardingStep: 3, aiConsentGiven: true })
         : json(200, { ...baseMe, onboardingStep: 2 }),
     );
@@ -122,8 +122,8 @@ describe('OnboardingPage', () => {
   });
 
   it('goes to the dashboard after skipping the resume and finishing setup', async () => {
-    setup((url, init) =>
-      init?.method === 'POST' && url.endsWith('/me/onboarding/finish')
+    setup((_url, init) =>
+      init?.method === 'POST' && _url.endsWith('/me/onboarding/finish')
         ? json(200, { ...baseMe, onboardingStep: 4, aiConsentGiven: true })
         : json(200, { ...baseMe, onboardingStep: 3, aiConsentGiven: true }),
     );
