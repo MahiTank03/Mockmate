@@ -1,13 +1,13 @@
 package com.mockmate.resume;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface ResumeRepository extends JpaRepository<Resume, UUID> {
     Optional<Resume> findFirstByUserIdOrderByCreatedAtDesc(UUID userId);
@@ -36,4 +36,10 @@ public interface ResumeRepository extends JpaRepository<Resume, UUID> {
 
     @Query(value = "SELECT CAST(parsed AS text) FROM resumes WHERE id = :id AND user_id = :userId", nativeQuery = true)
     Optional<String> findParsedJson(@Param("id") UUID id, @Param("userId") UUID userId);
+
+    /** Removes the claim text and results copied into this user's sessions. Used by "Delete resume". */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "DELETE FROM claim_status WHERE session_id IN (SELECT id FROM sessions WHERE user_id = :userId)",
+            nativeQuery = true)
+    int deleteClaimResults(@Param("userId") UUID userId);
 }
