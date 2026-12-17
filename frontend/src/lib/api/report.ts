@@ -21,6 +21,14 @@ export interface ReportStep {
   text: string;
 }
 
+/** A question that was retried: the average score of attempt 1 and attempt 2. */
+export interface ReportRetry {
+  question: string;
+  first: number;
+  second: number;
+  change: number;
+}
+
 export interface Report {
   id: string;
   round: string;
@@ -39,6 +47,7 @@ export interface Report {
   strengths: string[];
   weaknesses: string[];
   nextSteps: ReportStep[];
+  retries: ReportRetry[];
 }
 
 export function fetchReport(id: string) {

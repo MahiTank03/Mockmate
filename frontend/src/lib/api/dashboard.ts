@@ -26,6 +26,9 @@ export interface Dashboard {
   topics: ReportTopic[];
   readiness: Readiness;
   nextSteps: ReportStep[];
+  /** Average gain from first to second try, or null when nothing was retried. */
+  retryImprovement: number | null;
+  retriedQuestions: number;
 }
 
 export function fetchDashboard() {

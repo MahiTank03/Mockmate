@@ -1,8 +1,10 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import type { RetryAttempt } from '../../lib/api/retries';
 import type { Turn } from '../../lib/api/sessions';
 import { FeedbackCard } from './FeedbackCard';
+import { RetryComparison } from './RetryComparison';
 
 interface Props {
   turn: Turn;
@@ -13,6 +15,12 @@ interface Props {
   onContinue?: () => void;
   /** The robot and its controls, shown beside the question. */
   lead?: ReactNode;
+  /** The second attempt, if the student retried this question. */
+  attempt?: RetryAttempt;
+  /** Set only while this question can still be retried. */
+  onRetry?: () => void;
+  /** The answer box for a retry that is being written. */
+  retryBox?: ReactNode;
 }
 
 const followUpTag = (
@@ -30,7 +38,7 @@ function Answer({ text }: { text: string }) {
   );
 }
 
-export function ChatTurn({ turn, focused, pendingAnswer, onContinue, lead }: Props) {
+export function ChatTurn({ turn, focused, pendingAnswer, onContinue, lead, attempt, onRetry, retryBox }: Props) {
   const [open, setOpen] = useState(false);
   const answer = turn.answer ?? pendingAnswer;
   const skipped = turn.evalStatus === 'skipped';
@@ -56,6 +64,7 @@ export function ChatTurn({ turn, focused, pendingAnswer, onContinue, lead }: Pro
             <p className="px-1 text-base leading-relaxed">{turn.question}</p>
             {answer && <Answer text={answer} />}
             {f && <FeedbackCard feedback={f} />}
+            {attempt && f && <RetryComparison firstAnswer={answer ?? null} first={f} attempt={attempt} />}
           </>
         )}
       </div>
@@ -80,7 +89,9 @@ export function ChatTurn({ turn, focused, pendingAnswer, onContinue, lead }: Pro
 
       {answer && <Answer text={answer} />}
       {skipped && <p className="text-center text-sm text-ink-muted">Question skipped</p>}
-      {f && <FeedbackCard feedback={f} onContinue={onContinue} />}
+      {f && <FeedbackCard feedback={f} onContinue={onContinue} onRetry={onRetry} />}
+      {retryBox}
+      {attempt && f && <RetryComparison firstAnswer={answer ?? null} first={f} attempt={attempt} />}
     </div>
   );
 }
