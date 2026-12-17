@@ -1,21 +1,20 @@
 package com.mockmate.resume;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.time.Clock;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
-
+import com.mockmate.auth.User;
+import com.mockmate.auth.UserRepository;
+import com.mockmate.common.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.mockmate.auth.User;
-import com.mockmate.auth.UserRepository;
-import com.mockmate.common.ApiException;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.time.Clock;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 
 @Service
 public class ResumeService {
@@ -71,9 +70,14 @@ public class ResumeService {
         return resumes.findFirstByUserIdOrderByCreatedAtDesc(userId).orElseThrow(ApiException::notFound);
     }
 
+    /**
+     * Deletes the resume, its PDF and its claims. The claim text copied into old session reports is removed too,
+     * so old reports keep their scores and answers but no resume text.
+     */
     @Transactional
     public void delete(UUID userId, UUID resumeId) {
         Resume resume = resumes.findByIdAndUserId(resumeId, userId).orElseThrow(ApiException::notFound);
+        resumes.deleteClaimResults(userId);
         resumes.delete(resume);
         store.delete(resume.getFileRef());
     }

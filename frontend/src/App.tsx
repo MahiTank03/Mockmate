@@ -13,6 +13,7 @@ import PracticePage from './pages/PracticePage';
 import ReportPage from './pages/ReportPage';
 import ResumePage from './pages/ResumePage';
 import SectionPlaceholder from './pages/SectionPlaceholder';
+import SettingsPage from './pages/SettingsPage';
 import SignupPage from './pages/SignupPage';
 
 export default function App() {
@@ -55,10 +56,7 @@ export default function App() {
           path="/jd"
           element={<SectionPlaceholder title="Match a job description" text="See which required skills your resume already covers." />}
         />
-        <Route
-          path="/settings"
-          element={<SectionPlaceholder title="Settings" text="Your profile, privacy and data controls." />}
-        />
+        <Route path="/settings" element={<SettingsPage />} />
       </Route>
 
       <Route path="*" element={<ComingSoon title="Page not found" />} />
