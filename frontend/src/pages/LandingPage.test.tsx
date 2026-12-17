@@ -61,9 +61,9 @@ describe('LandingPage', () => {
     setup(notLoggedIn);
     await screen.findByRole('link', { name: 'Log in' });
     const footer = screen.getByRole('contentinfo');
-    expect(within(footer).getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '#how-it-works');
-    expect(within(footer).getByRole('link', { name: 'Rounds' })).toHaveAttribute('href', '#rounds');
-    expect(within(footer).getByRole('link', { name: 'Privacy notice' })).toHaveAttribute('href', '#privacy');
+    expect(within(footer).getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/#how-it-works');
+    expect(within(footer).getByRole('link', { name: 'Rounds' })).toHaveAttribute('href', '/#rounds');
+    expect(within(footer).getByRole('link', { name: 'Privacy notice' })).toHaveAttribute('href', '/privacy');
     expect(within(footer).getByRole('link', { name: /back to top/i })).toHaveAttribute('href', '#home');
     expect(within(footer).getByRole('link', { name: 'Start practising' })).toHaveAttribute('href', '/signup');
     expect(within(footer).queryByText(/pricing/i)).not.toBeInTheDocument();
