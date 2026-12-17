@@ -48,7 +48,7 @@ class AuthControllerTest {
         User user = User.newStudent("aarav@example.com", "$2a$secret-hash", "v1", "Asia/Kolkata", Instant.now());
         ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
         when(loginService.login(eq("aarav@example.com"), eq("correct horse battery"), anyString())).thenReturn(user);
-        when(tokens.issue(any(), any())).thenReturn("fake-token");
+        when(tokens.issue(any(), any(), org.mockito.ArgumentMatchers.anyInt())).thenReturn("fake-token");
 
         MvcResult result = mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

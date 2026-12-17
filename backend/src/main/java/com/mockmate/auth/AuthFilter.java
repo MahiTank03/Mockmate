@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
 
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -28,9 +30,11 @@ public class AuthFilter extends OncePerRequestFilter {
             "{\"error\":{\"code\":\"unauthorized\",\"message\":\"Please log in to continue.\"}}";
 
     private final TokenService tokens;
+    private final Function<UUID, Optional<Integer>> currentVersionOf;
 
-    public AuthFilter(TokenService tokens) {
+    public AuthFilter(TokenService tokens, Function<UUID, Optional<Integer>> currentVersionOf) {
         this.tokens = tokens;
+        this.currentVersionOf = currentVersionOf;
     }
 
     @Override
@@ -40,7 +44,12 @@ public class AuthFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
             return;
         }
-        Optional<AuthenticatedUser> caller = tokens.verify(readCookie(request));
+        String token = readCookie(request);
+        // A deleted account has no version, so its tokens stop working too.
+        Optional<AuthenticatedUser> caller = tokens.verify(token)
+                .filter(user -> currentVersionOf.apply(user.id())
+                        .map(version -> version == tokens.versionOf(token))
+                        .orElse(false));
         if (caller.isEmpty()) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");

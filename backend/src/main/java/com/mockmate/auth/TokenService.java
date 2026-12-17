@@ -40,12 +40,18 @@ public class TokenService {
         this.clock = clock;
     }
 
+    /** A token for a user whose password was never changed. */
     public String issue(UUID userId, String role) {
+        return issue(userId, role, 0);
+    }
+
+    public String issue(UUID userId, String role, int version) {
         Instant now = clock.instant();
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
                 .issuer(ISSUER)
                 .subject(userId.toString())
                 .claim("role", role)
+                .claim("ver", version)
                 .issueTime(Date.from(now))
                 .expirationTime(Date.from(now.plus(lifetime)))
                 .build();
@@ -55,6 +61,16 @@ public class TokenService {
             return jwt.serialize();
         } catch (JOSEException e) {
             throw new IllegalStateException("Could not sign token", e);
+        }
+    }
+
+    /** The version inside a token that verify() already accepted. Older tokens count as 0. */
+    public int versionOf(String token) {
+        try {
+            Integer version = SignedJWT.parse(token).getJWTClaimsSet().getIntegerClaim("ver");
+            return version == null ? 0 : version;
+        } catch (ParseException e) {
+            return -1;
         }
     }
 

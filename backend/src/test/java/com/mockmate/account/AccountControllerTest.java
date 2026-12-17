@@ -39,6 +39,9 @@ class AccountControllerTest {
     @MockitoBean
     AccountService account;
 
+    @MockitoBean
+    com.mockmate.auth.TokenService tokens;
+
     private final UUID id = UUID.randomUUID();
 
     private AuthenticatedUser caller() {
@@ -75,11 +78,14 @@ class AccountControllerTest {
 
     @Test
     void changingThePasswordReturns204() throws Exception {
+        when(account.changePassword(eq(id), anyString(), anyString(), anyString())).thenReturn(2);
+        when(tokens.issue(id, "student", 2)).thenReturn("new-token");
         mvc.perform(put("/api/v1/me/password").requestAttr(AuthFilter.USER_ATTR, caller())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"currentPassword\":\"old password here\",\"newPassword\":\"a brand new phrase 2026\"}"))
                 .andExpect(status().isNoContent());
         verify(account).changePassword(eq(id), eq("old password here"), eq("a brand new phrase 2026"), anyString());
+        verify(tokens).issue(id, "student", 2);
     }
 
     @Test

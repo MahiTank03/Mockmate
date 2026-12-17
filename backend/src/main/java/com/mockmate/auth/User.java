@@ -74,6 +74,11 @@ public class User {
 
     protected User() {} // for JPA
 
+    @Column(name = "token_version", nullable = false, updatable = false)
+    private int tokenVersion;
+
+    public int getTokenVersion() { return tokenVersion; }
+
     /** A new student who has confirmed they are 18+ and accepted the privacy notice. */
     public static User newStudent(String email, String passwordHash, String privacyVersion,
                                   String timezone, Instant now) {
