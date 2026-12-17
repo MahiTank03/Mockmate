@@ -103,3 +103,5 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 
 - 17 Dec: Deleting a resume also deletes the claim_status rows (and their copied claim text) of all that user's sessions. Old reports keep scores, feedback and answers but lose claim results. Settings slice: profile edit, change password, privacy card, danger zone with delete resume / delete all sessions / delete account (password required), plus cascade tests.
 - 17 Dec: API: DELETE /resumes/{id}, DELETE /sessions, DELETE /sessions/{id}, DELETE /me with the password in the body, PUT /me/password, PUT /me/research. Wrong current password counts toward the login lockout. Known gaps for hardening: deleting sessions resets the daily cap of 3, and changing the password does not end other logins.
+- 2026-12-17: Next slice is privacy polish: delete buttons first, then /privacy page and consent text.
+- 2026-12-17: One session can be deleted from its report or History, after a confirm box. Deleting from the report goes to History.

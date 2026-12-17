@@ -1,7 +1,8 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { arrowSlide, primaryLink } from '../components/landing/landingStyles';
+import { DeleteSessionDialog } from '../components/sessions/DeleteSessionDialog';
 import { Button } from '../components/ui/Button';
 import { fetchHistory } from '../lib/api/history';
 import type { HistoryResult } from '../lib/api/history';
@@ -40,9 +41,11 @@ export default function HistoryPage() {
   const [round, setRound] = useState('');
   const [days, setDays] = useState(0);
   const [page, setPage] = useState(1);
+  const [version, setVersion] = useState(0);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Loaded>({ key: '', data: null, failed: false });
 
-  const key = `${round}|${days}|${page}`;
+  const key = `${round}|${days}|${page}|${version}`;
   useEffect(() => {
     let live = true;
     fetchHistory({ round, days, page })
@@ -62,6 +65,13 @@ export default function HistoryPage() {
     setRound('');
     setDays(0);
     setPage(1);
+  }
+
+  function afterDelete() {
+    setDeleting(null);
+    // Removing the only row on a later page would leave it empty, so step back.
+    if (data && data.sessions.length === 1 && page > 1) setPage(page - 1);
+    setVersion((v) => v + 1);
   }
 
   return (
@@ -149,7 +159,7 @@ export default function HistoryPage() {
                     <th scope="col" className="px-6 py-4 font-normal">Overall</th>
                     <th scope="col" className="px-6 py-4 font-normal">Claims defended</th>
                     <th scope="col" className="px-6 py-4 font-normal">
-                      <span className="sr-only">Report</span>
+                      <span className="sr-only">Actions</span>
                     </th>
                   </tr>
                 </thead>
@@ -167,10 +177,20 @@ export default function HistoryPage() {
                       <td className="px-6 py-5 font-mono">
                         {s.claimsTested > 0 ? `${s.claimsDefended} / ${s.claimsTested}` : '—'}
                       </td>
-                      <td className="px-6 py-5 text-right">
-                        <Link to={`/session/${s.id}/report`} className="font-medium text-primary hover:underline">
-                          Open report
-                        </Link>
+                      <td className="px-6 py-5">
+                        <div className="flex items-center justify-end gap-4">
+                          <Link to={`/session/${s.id}/report`} className="font-medium text-primary hover:underline">
+                            Open report
+                          </Link>
+                          <button
+                            type="button"
+                            aria-label={`Delete ${roundNames[s.round] ?? s.round} session from ${dateOf(s.startedAt)}`}
+                            onClick={() => setDeleting(s.id)}
+                            className="grid size-9 place-items-center rounded-sm text-ink-secondary transition-colors hover:bg-danger/10 hover:text-danger"
+                          >
+                            <Trash2 className="size-4" aria-hidden />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -211,6 +231,8 @@ export default function HistoryPage() {
           </div>
         )}
       </div>
+
+      {deleting && <DeleteSessionDialog id={deleting} onClose={() => setDeleting(null)} onDeleted={afterDelete} />}
     </div>
   );
 }
