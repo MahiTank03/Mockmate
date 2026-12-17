@@ -1,10 +1,11 @@
-import { AlertTriangle, ArrowRight, Check, GitBranch, Layers, Target } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, GitBranch, Layers, Target, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { arrowSlide, primaryLink } from '../components/landing/landingStyles';
 import { ClaimsReport } from '../components/report/ClaimsReport';
 import { ScoreRing } from '../components/report/ScoreRing';
 import { TopicBreakdown } from '../components/report/TopicBreakdown';
+import { DeleteSessionDialog } from '../components/sessions/DeleteSessionDialog';
 import { Button } from '../components/ui/Button';
 import { formatDelta } from '../lib/attempts';
 import { ApiError } from '../lib/api/client';
@@ -33,6 +34,8 @@ function dateOf(iso: string | null): string | null {
 function ReportView({ id }: { id: string }) {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<Error | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let live = true;
@@ -200,6 +203,20 @@ function ReportView({ id }: { id: string }) {
             })}
           </ul>
         </section>
+      )}
+
+      <div className="flex justify-end border-t border-line pt-6">
+        <Button variant="danger" size="sm" icon={<Trash2 className="size-4" aria-hidden />} onClick={() => setConfirming(true)}>
+          Delete this session
+        </Button>
+      </div>
+
+      {confirming && (
+        <DeleteSessionDialog
+          id={id}
+          onClose={() => setConfirming(false)}
+          onDeleted={() => navigate('/history', { replace: true })}
+        />
       )}
     </div>
   );
