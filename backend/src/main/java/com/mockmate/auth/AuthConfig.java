@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class AuthConfig {
     @Bean
-    public AuthFilter authFilter(TokenService tokens) {
-        return new AuthFilter(tokens);
+    public AuthFilter authFilter(TokenService tokens, UserRepository users) {
+        return new AuthFilter(tokens, users::findTokenVersion);
     }
 }

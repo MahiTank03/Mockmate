@@ -43,7 +43,7 @@ public class AccountService {
     }
 
     @Transactional
-    public void changePassword(UUID userId, String current, String next, String ip) {
+    public int changePassword(UUID userId, String current, String next, String ip) {
         User user = load(userId);
         confirmPassword(user, current, ip, "currentPassword");
         try {
@@ -56,6 +56,7 @@ public class AccountService {
                     "Choose a different password from your current one.", "newPassword");
         }
         users.updatePasswordHash(userId, encoder.encode(next), clock.instant());
+        return load(userId).getTokenVersion();
     }
 
     /**

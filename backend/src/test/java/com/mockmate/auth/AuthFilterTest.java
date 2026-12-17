@@ -20,7 +20,8 @@ class AuthFilterTest {
 
     private final MutableClock clock = new MutableClock(Instant.parse("2026-12-12T10:00:00Z"));
     private final TokenService tokens = new TokenService(SECRET, 60, clock);
-    private final AuthFilter filter = new AuthFilter(tokens);
+    private int currentVersion = 0;
+    private final AuthFilter filter = new AuthFilter(tokens, id -> java.util.Optional.of(currentVersion));
 
     private MockHttpServletRequest request(String path) {
         MockHttpServletRequest r = new MockHttpServletRequest("GET", path);
@@ -83,6 +84,16 @@ class AuthFilterTest {
         clock.advance(Duration.ofMinutes(61));
         MockHttpServletRequest req = request("/api/v1/me");
         req.setCookies(new Cookie(SessionCookies.NAME, token));
+        MockHttpServletResponse res = new MockHttpServletResponse();
+        assertThat(run(req, res).getRequest()).isNull();
+        assertThat(res.getStatus()).isEqualTo(401);
+    }
+
+    @Test
+    void anOldTokenIsBlockedAfterAPasswordChange() throws Exception {
+        MockHttpServletRequest req = request("/api/v1/me");
+        req.setCookies(new Cookie(SessionCookies.NAME, tokens.issue(UUID.randomUUID(), "student", 0)));
+        currentVersion = 1;
         MockHttpServletResponse res = new MockHttpServletResponse();
         assertThat(run(req, res).getRequest()).isNull();
         assertThat(res.getStatus()).isEqualTo(401);

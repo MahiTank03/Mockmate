@@ -41,7 +41,7 @@ public class AuthController {
     public ResponseEntity<MeResponse> login(@Valid @RequestBody LoginRequest request,
                                             HttpServletRequest http) {
         User user = loginService.login(request.email(), request.password(), http.getRemoteAddr());
-        String token = tokens.issue(user.getId(), user.getRole());
+        String token = tokens.issue(user.getId(), user.getRole(), user.getTokenVersion());
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookies.issue(token))
                 .body(MeResponse.from(user));
