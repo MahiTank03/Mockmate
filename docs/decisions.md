@@ -106,3 +106,4 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - 2026-12-17: Next slice is privacy polish: delete buttons first, then /privacy page and consent text.
 - 2026-12-17: One session can be deleted from its report or History, after a confirm box. Deleting from the report goes to History.
 - 2026-12-17: Public /privacy page added. Data is kept until the user deletes it.
+- 2026-12-17: Daily limit uses its own counter, so deleting sessions does not give tries back. Deleting the account removes the counter.

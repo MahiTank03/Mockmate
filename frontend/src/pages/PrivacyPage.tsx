@@ -41,6 +41,7 @@ const sections = [
     title: 'How to delete it',
     points: [
       'Delete one session from its report or from History.',
+      'We keep a count of sessions started each day for the daily limit. It is removed with your account.',
       'In Settings you can delete your resume, all sessions or your whole account.',
       'Deleting your resume also removes claim results from old reports. Scores and answers stay.',
       'Deleting your account removes your login, resume, sessions and reports.',

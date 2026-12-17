@@ -21,6 +21,12 @@ import com.mockmate.resume.ResumeRepository;
 @Service
 public class SessionService {
     static final int DAILY_LIMIT = 3;
+    static final String USED_TODAY =
+            "SELECT coalesce(max(sessions_created), 0) FROM session_usage WHERE user_id = ? AND local_date = ?";
+    static final String COUNT_UP =
+            "INSERT INTO session_usage (user_id, local_date, sessions_created) VALUES (?, ?, 1) "
+                    + "ON CONFLICT (user_id, local_date) "
+                    + "DO UPDATE SET sessions_created = session_usage.sessions_created + 1";
     private static final int TURN_CAP = 16;
     private static final Set<String> ROUNDS = Set.of("hr", "technical", "project", "dsa");
     private static final Set<String> LEVELS = Set.of("beginner", "intermediate", "advanced");
@@ -66,6 +72,7 @@ public class SessionService {
                 .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "resume_not_confirmed",
                         "Confirm your resume first."));
 
+        // Locks this user's row, so two clicks at once cannot both take the last try.
         jdbc.queryForList("SELECT id FROM users WHERE id = ? FOR UPDATE", userId);
         LocalDate day = localDate(clock.instant(), user.getTimezone());
         int used = used(userId, day);
@@ -77,6 +84,7 @@ public class SessionService {
         jdbc.update("INSERT INTO sessions (id, user_id, resume_id, round_type, difficulty, turn_cap, local_date) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 id, userId, resume.getId(), round, difficulty, TURN_CAP, java.sql.Date.valueOf(day));
+        jdbc.update(COUNT_UP, userId, java.sql.Date.valueOf(day));
         // Every claim starts as untested. The database copies the claim text, so the report
         // can still show it after the resume changes.
         jdbc.update("INSERT INTO claim_status (session_id, claim_id, status) "
@@ -85,8 +93,7 @@ public class SessionService {
     }
 
     private int used(UUID userId, LocalDate day) {
-        Integer count = jdbc.queryForObject("SELECT count(*) FROM sessions WHERE user_id = ? AND local_date = ?",
-                Integer.class, userId, java.sql.Date.valueOf(day));
+        Integer count = jdbc.queryForObject(USED_TODAY, Integer.class, userId, java.sql.Date.valueOf(day));
         return count == null ? 0 : count;
     }
 
