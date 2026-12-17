@@ -53,17 +53,17 @@ export function LandingFooter() {
 
             <Column title="Product">
               <li>
-                <a href="#how-it-works" className={linkClass}>
+                <a href="/#how-it-works" className={linkClass}>
                   How it works
                 </a>
               </li>
               <li>
-                <a href="#rounds" className={linkClass}>
+                <a href="/#rounds" className={linkClass}>
                   Rounds
                 </a>
               </li>
               <li>
-                <a href="#privacy" className={linkClass}>
+                <a href="/privacy" className={linkClass}>
                   Privacy notice
                 </a>
               </li>

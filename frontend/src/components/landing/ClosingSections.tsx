@@ -55,7 +55,7 @@ export function FinalCta() {
               Start practising
               <ArrowRight className={arrowSlide} aria-hidden />
             </Link>
-            <a href="#privacy" className={secondaryLink}>
+            <a href="/privacy" className={secondaryLink}>
               Read the privacy notice
             </a>
           </div>

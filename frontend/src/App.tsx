@@ -10,6 +10,7 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import OnboardingPage from './pages/OnboardingPage';
 import PracticePage from './pages/PracticePage';
+import PrivacyPage from './pages/PrivacyPage';
 import ReportPage from './pages/ReportPage';
 import ResumePage from './pages/ResumePage';
 import SectionPlaceholder from './pages/SectionPlaceholder';
@@ -21,6 +22,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/design" element={<DesignPreview />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route

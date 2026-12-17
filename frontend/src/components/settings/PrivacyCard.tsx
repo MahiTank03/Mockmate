@@ -30,7 +30,7 @@ export function PrivacyCard() {
       </h2>
       <p className="mt-4 leading-relaxed text-ink-secondary">
         We store your resume, answers and scores so you can track progress. An external AI provider reads resume and
-        answer text to score it. We never sell your data. You can delete any of it in the Danger zone below.
+        answer text to score it. We never sell your data. You can delete any of it in the Danger zone below. <a href="/privacy" className="text-primary underline">Read the privacy notice</a>.
       </p>
 
       <div className="mt-6 flex items-start justify-between gap-4 border-t border-line pt-6">

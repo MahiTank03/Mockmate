@@ -132,7 +132,7 @@ export default function SignupPage() {
             />
             <span>
               I’m 18 or older and I accept the{' '}
-              <a href="/privacy" className="text-primary hover:text-primary-hover">privacy notice</a>.
+              <a href="/privacy" target="_blank" rel="noreferrer" className="text-primary hover:text-primary-hover">privacy notice</a>.
             </span>
           </label>
           {termsError && <p role="alert" className="mt-2 text-sm text-danger">{termsError}</p>}
