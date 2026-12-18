@@ -115,3 +115,4 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - 2026-12-18: Hosted AI uses any OpenAI-compatible service chosen by env (AI_PROVIDER=hosted, HOSTED_BASE_URL, HOSTED_MODEL, HOSTED_API_KEY). https only, key only in .env, one retry on temporary errors.
 - 2026-12-18: Consistency script (MM-065) is the test ConsistencyEvalTest. It runs only with -Deval=true, uses the real AnswerEvaluator and prompt on 12 made-up answers in eval/samples.json, and writes eval/results/consistency-*.md and .csv. Samples are fictional, so results can be committed.
 - 2026-12-18: Live site serves frontend and /api from one address (cookies need it). Hosted AI is Groq with Zero Data Retention on. Privacy text names Groq and the US.
+- 2026-12-18: Free Groq limits are 10 calls/min and 100/day. App paces AI calls (AI_MAX_CALLS_PER_MINUTE=8) and stops new sessions at AI_DAILY_CALL_BUDGET=85 calls in 24 hours.

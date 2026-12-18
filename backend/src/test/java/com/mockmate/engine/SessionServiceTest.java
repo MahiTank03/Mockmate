@@ -33,9 +33,11 @@ class SessionServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final ResumeRepository resumes = mock(ResumeRepository.class);
     private final JdbcTemplate jdbc = mock(JdbcTemplate.class);
-    private final SessionService service =
-            new SessionService(users, resumes, jdbc, Clock.fixed(NOW, ZoneOffset.UTC));
     private final UUID userId = UUID.randomUUID();
+
+    private SessionService service(long budget) {
+        return new SessionService(users, resumes, jdbc, Clock.fixed(NOW, ZoneOffset.UTC), budget);
+    }
 
     @BeforeEach
     void setUp() {
@@ -52,24 +54,57 @@ class SessionServiceTest {
                 .thenReturn(count);
     }
 
+    private void aiCallsInLast24Hours(long count) {
+        when(jdbc.queryForObject(eq(SessionService.AI_CALLS_24H), eq(Long.class))).thenReturn(count);
+    }
+
     @Test
     void todayShowsTheCounter() {
         usedToday(2);
-        assertThat(service.today(userId).used()).isEqualTo(2);
+        assertThat(service(0).today(userId).used()).isEqualTo(2);
     }
 
     @Test
     void creatingASessionCountsIt() {
         usedToday(1);
-        assertThat(service.create(userId, "hr", "beginner").remaining()).isEqualTo(1);
+        assertThat(service(0).create(userId, "hr", "beginner").remaining()).isEqualTo(1);
         verify(jdbc).update(eq(SessionService.COUNT_UP), eq(userId), eq(TODAY));
     }
 
     @Test
     void theFourthSessionIsRefusedAndNotCounted() {
         usedToday(3);
-        ApiException e = assertThrows(ApiException.class, () -> service.create(userId, "hr", "beginner"));
+        ApiException e = assertThrows(ApiException.class, () -> service(0).create(userId, "hr", "beginner"));
         assertThat(e.status()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
         verify(jdbc, never()).update(eq(SessionService.COUNT_UP), any(), any());
+    }
+
+    @Test
+    void whenTheDaysAiBudgetIsUsedUpNoNewSessionStarts() {
+        usedToday(0);
+        aiCallsInLast24Hours(85);
+
+        ApiException e = assertThrows(ApiException.class, () -> service(85).create(userId, "hr", "beginner"));
+
+        assertThat(e.status()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(e.code()).isEqualTo("ai_budget");
+        verify(jdbc, never()).update(eq(SessionService.COUNT_UP), any(), any());
+    }
+
+    @Test
+    void justUnderTheBudgetASessionStarts() {
+        usedToday(0);
+        aiCallsInLast24Hours(84);
+
+        assertThat(service(85).create(userId, "hr", "beginner").remaining()).isEqualTo(2);
+    }
+
+    @Test
+    void aBudgetOfZeroMeansNoCheckAtAll() {
+        usedToday(0);
+
+        service(0).create(userId, "hr", "beginner");
+
+        verify(jdbc, never()).queryForObject(eq(SessionService.AI_CALLS_24H), eq(Long.class));
     }
 }
