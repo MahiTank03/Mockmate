@@ -15,7 +15,7 @@ import java.util.Locale;
 
 @Service
 public class RegistrationService {
-    public static final String PRIVACY_VERSION = "2026-12-v1";
+    public static final String PRIVACY_VERSION = "2026-12-v2";
 
     private final UserRepository users;
     private final PasswordEncoder encoder;
