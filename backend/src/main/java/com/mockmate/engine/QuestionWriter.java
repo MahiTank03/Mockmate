@@ -39,7 +39,7 @@ public class QuestionWriter {
             String sent = problem == null ? prompt
                     : prompt + "\n\nYour previous reply was rejected: " + problem + "\nReply with corrected JSON only.";
             try {
-                String reply = llm.generate(new LlmProvider.Request(system, sent, 0.4, 200)).text();
+                String reply = llm.generate(new LlmProvider.Request(system, sent, 0.4, 200, "question", PROMPT_VERSION)).text();
                 String question = AnswerEvaluator.clean(Json.parseModelObject(reply).get("question"), 300);
                 if (question.length() < 10 || asked.stream().anyMatch(question::equalsIgnoreCase)) {
                     throw new AiOutputException("question must be new and at least 10 characters.");

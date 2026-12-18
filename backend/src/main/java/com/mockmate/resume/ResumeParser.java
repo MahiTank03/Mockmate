@@ -48,7 +48,7 @@ public class ResumeParser {
 
             LlmProvider.Response response;
             try {
-                response = llm.generate(new LlmProvider.Request(system, sent, 0.1, MAX_OUTPUT_TOKENS));
+                response = llm.generate(new LlmProvider.Request(system, sent, 0.1, MAX_OUTPUT_TOKENS, "parse", PROMPT_VERSION));
             } catch (LlmException e) {
                 // A slow or missing AI will not get better by asking again right away.
                 log.warn("AI call failed on attempt {}: {}", attempt + 1, e.getMessage());
