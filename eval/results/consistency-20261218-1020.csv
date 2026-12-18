@@ -1,0 +1,5 @@
+sample,band,run,correctness,depth,clarity,overall,claim_status,seconds
+hr-intro-weak,weak,1,3,2,4,3.0,,28
+hr-intro-weak,weak,2,3,2,4,3.0,,10
+hr-conflict-average,average,1,8,6,8,7.3,,15
+hr-conflict-average,average,2,8,6,8,7.3,,15
