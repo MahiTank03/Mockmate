@@ -1,0 +1,91 @@
+{
+  "samples": [
+    {
+      "id": "hr-intro-weak",
+      "band": "weak",
+      "difficulty": "intermediate",
+      "question": "Can you tell me a little bit about yourself and why you're interested in this role?",
+      "answer": "I am a student. I like coding. I want a job."
+    },
+    {
+      "id": "hr-conflict-average",
+      "band": "average",
+      "difficulty": "intermediate",
+      "question": "Describe a time you disagreed with a teammate. What did you do?",
+      "answer": "In our final year project my teammate wanted MongoDB and I wanted MySQL. We talked about it and I showed that our data had clear relations. We agreed on MySQL and the project went fine."
+    },
+    {
+      "id": "hr-intro-strong",
+      "band": "strong",
+      "difficulty": "intermediate",
+      "question": "Can you tell me a little bit about yourself and why you're interested in this role?",
+      "answer": "I am a final-year computer science student. I have built two backend projects, a library system and an online shop, both with Spring Boot and MySQL, and I did a two-month internship where I fixed API bugs. I enjoy backend work because I like making data flow correctly and safely. This role matches that, and my goal is to grow into someone who designs reliable services."
+    },
+    {
+      "id": "dbms-index-weak",
+      "band": "weak",
+      "difficulty": "intermediate",
+      "question": "What is a database index and when would you use one?",
+      "answer": "An index is like a table. It stores the data in the database."
+    },
+    {
+      "id": "oop-polymorphism-average",
+      "band": "average",
+      "difficulty": "intermediate",
+      "question": "Explain polymorphism with an example.",
+      "answer": "Polymorphism means one thing in many forms. For example a method can be overridden in a child class. Like Animal has a sound method and Dog changes it to bark."
+    },
+    {
+      "id": "dbms-index-strong",
+      "band": "strong",
+      "difficulty": "intermediate",
+      "question": "What is a database index and when would you use one?",
+      "answer": "An index is a separate data structure, usually a B-tree, that lets the database find rows without scanning the whole table. It speeds up reads on columns used in WHERE, JOIN and ORDER BY, but it costs extra storage and slows INSERT and UPDATE because the index must be updated too. In my orders table I indexed user_id and created_at because the order list query filtered by both. I would not index a column with very few distinct values."
+    },
+    {
+      "id": "os-deadlock-weak",
+      "band": "weak",
+      "difficulty": "intermediate",
+      "question": "What is a deadlock and how can it be avoided?",
+      "answer": "Deadlock is when the computer hangs and you restart it."
+    },
+    {
+      "id": "os-thread-average",
+      "band": "average",
+      "difficulty": "intermediate",
+      "question": "What is the difference between a process and a thread?",
+      "answer": "A process is a running program and a thread is a part of a process. Threads share memory and processes do not. Threads are faster to create."
+    },
+    {
+      "id": "os-deadlock-strong",
+      "band": "strong",
+      "difficulty": "intermediate",
+      "question": "What is a deadlock and how can it be avoided?",
+      "answer": "A deadlock is when processes wait for each other forever. It needs four conditions together: mutual exclusion, hold and wait, no preemption and circular wait. You avoid it by breaking one of them. The simplest way is a fixed lock order, so two threads that need locks A and B both take A first, which removes the circular wait. Another way is to use timeouts on lock requests and release everything if the timeout hits."
+    },
+    {
+      "id": "project-concurrency-weak",
+      "band": "weak",
+      "difficulty": "intermediate",
+      "question": "What happens if two users buy the last item at the same moment?",
+      "answer": "We used a transaction, I think.",
+      "claim": "Handled concurrent orders"
+    },
+    {
+      "id": "project-auth-average",
+      "band": "average",
+      "difficulty": "intermediate",
+      "question": "Walk me through how authentication works in your project.",
+      "answer": "After login the server gives the client a token. The client sends it with every request and the server checks it. I used a filter in Spring Boot for this.",
+      "claim": "Built a stateless REST API with JWT"
+    },
+    {
+      "id": "project-concurrency-strong",
+      "band": "strong",
+      "difficulty": "intermediate",
+      "question": "What happens if two users buy the last item at the same moment?",
+      "answer": "Both could read stock as 1 at the same time. I wrapped checkout in one transaction and used SELECT FOR UPDATE on the product row, so the second buyer waits, then sees stock 0 and gets a sold-out message. I tested it with two parallel requests and stock stayed at zero instead of going to minus one. The trade-off is that checkouts for the same product wait in a line.",
+      "claim": "Handled concurrent orders"
+    }
+  ]
+}

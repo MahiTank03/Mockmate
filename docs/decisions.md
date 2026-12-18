@@ -113,3 +113,4 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - 2026-12-18: API gets security headers, an Origin check on changing requests (allowed list from env MOCKMATE_SECURITY_ALLOWED_ORIGINS, set it at deploy), and a 64 KB JSON body cap.
 - 2026-12-18: All AI calls go through MeteredLlmProvider. It logs metadata only to ai_calls, runs at most 2 calls at once and queues at most 10.
 - 2026-12-18: Hosted AI uses any OpenAI-compatible service chosen by env (AI_PROVIDER=hosted, HOSTED_BASE_URL, HOSTED_MODEL, HOSTED_API_KEY). https only, key only in .env, one retry on temporary errors.
+- 2026-12-18: Consistency script (MM-065) is the test ConsistencyEvalTest. It runs only with -Deval=true, uses the real AnswerEvaluator and prompt on 12 made-up answers in eval/samples.json, and writes eval/results/consistency-*.md and .csv. Samples are fictional, so results can be committed.
