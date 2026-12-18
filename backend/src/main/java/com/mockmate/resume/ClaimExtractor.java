@@ -53,7 +53,7 @@ public class ClaimExtractor {
             String sent = problem == null ? prompt
                     : prompt + "\n\nYour previous reply was rejected: " + problem + "\nReply with corrected JSON only.";
             try {
-                String reply = llm.generate(new LlmProvider.Request(system, sent, 0.1, 900)).text();
+                String reply = llm.generate(new LlmProvider.Request(system, sent, 0.1, 900, "claims", "claims-v1")).text();
                 return check(Json.parseModelObject(reply), resume);
             } catch (LlmException e) {
                 log.warn("Claim AI call failed: {}", e.getMessage());

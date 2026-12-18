@@ -20,6 +20,7 @@ const sections = [
       'The AI model may be run by an outside company.',
       'We hide contact details before the text goes to the AI. This may not catch everything.',
       'AI scores and feedback can be wrong.',
+      'We log each AI call (time, model, size) to keep the service working. The log holds none of your text and is not linked to your account.',
     ],
   },
   {

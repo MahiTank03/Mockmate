@@ -54,7 +54,7 @@ public class AnswerEvaluator {
             String sent = problem == null ? prompt
                     : prompt + "\n\nYour previous reply was rejected: " + problem + "\nReply with corrected JSON only.";
             try {
-                String reply = llm.generate(new LlmProvider.Request(system, sent, 0.1, 900)).text();
+                String reply = llm.generate(new LlmProvider.Request(system, sent, 0.1, 900, "evaluate", PROMPT_VERSION)).text();
                 return Optional.of(check(Json.parseModelObject(reply), input.claims(), answer));
             } catch (LlmException e) {
                 log.warn("Evaluation AI call failed: {}", e.getMessage());
