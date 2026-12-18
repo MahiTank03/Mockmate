@@ -109,3 +109,4 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - 2026-12-17: Daily limit uses its own counter, so deleting sessions does not give tries back. Deleting the account removes the counter.
 - 2026-12-17: Changing the password logs out all other devices. The current device stays logged in.
 - 2026-12-17: Unknown API paths return 404 and badly typed values return 400, not 500.
+- 2026-12-17: Cross-user tests run against a real temporary PostgreSQL (Testcontainers).
