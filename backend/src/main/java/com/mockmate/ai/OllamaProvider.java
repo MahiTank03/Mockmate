@@ -11,13 +11,13 @@ import java.time.Duration;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.json.JsonParserFactory;
 import org.springframework.stereotype.Component;
 
 /** Calls a local Ollama server. Used for development, so no resume text leaves the laptop. */
 @Component
-@ConditionalOnProperty(name = "mockmate.ai.provider", havingValue = "ollama", matchIfMissing = true)
+@ConditionalOnExpression("'${mockmate.ai.provider:${AI_PROVIDER:ollama}}' == 'ollama'")
 public class OllamaProvider implements LlmProvider {
     /** Ollama cuts the start of the prompt when it is longer than this, so the resume limit stays well below it. */
     private static final int CONTEXT_TOKENS = 8192;
