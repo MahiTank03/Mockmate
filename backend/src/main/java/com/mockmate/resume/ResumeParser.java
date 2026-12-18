@@ -68,7 +68,7 @@ public class ResumeParser {
     }
 
     private String userPrompt(String resumeText) {
-        String safe = masker.mask(resumeText).replace("<<<", "<").replace(">>>", ">");
+        String safe = masker.mask(resumeText).replaceAll("<{3,}", "<<").replaceAll(">{3,}", ">>");
         if (safe.length() > MAX_TEXT_CHARS) {
             safe = safe.substring(0, MAX_TEXT_CHARS);
         }
