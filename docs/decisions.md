@@ -110,3 +110,4 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - 2026-12-17: Changing the password logs out all other devices. The current device stays logged in.
 - 2026-12-17: Unknown API paths return 404 and badly typed values return 400, not 500.
 - 2026-12-17: Cross-user tests run against a real temporary PostgreSQL (Testcontainers).
+- 2026-12-18: API gets security headers, an Origin check on changing requests (allowed list from env MOCKMATE_SECURITY_ALLOWED_ORIGINS, set it at deploy), and a 64 KB JSON body cap.
