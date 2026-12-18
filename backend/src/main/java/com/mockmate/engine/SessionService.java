@@ -7,6 +7,7 @@ import java.time.ZoneId;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,8 @@ public class SessionService {
             "INSERT INTO session_usage (user_id, local_date, sessions_created) VALUES (?, ?, 1) "
                     + "ON CONFLICT (user_id, local_date) "
                     + "DO UPDATE SET sessions_created = session_usage.sessions_created + 1";
+    static final String AI_CALLS_24H =
+            "SELECT count(*) FROM ai_calls WHERE provider = 'hosted' AND created_at > now() - interval '24 hours'";
     private static final int TURN_CAP = 16;
     private static final Set<String> ROUNDS = Set.of("hr", "technical", "project", "dsa");
     private static final Set<String> LEVELS = Set.of("beginner", "intermediate", "advanced");
@@ -39,12 +42,16 @@ public class SessionService {
     private final ResumeRepository resumes;
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final long dailyCallBudget;
 
-    public SessionService(UserRepository users, ResumeRepository resumes, JdbcTemplate jdbc, Clock clock) {
+    /** dailyCallBudget of 0 means no limit. It protects a free AI plan that allows only so many calls a day. */
+    public SessionService(UserRepository users, ResumeRepository resumes, JdbcTemplate jdbc, Clock clock,
+                          @Value("${mockmate.ai.daily-call-budget:${AI_DAILY_CALL_BUDGET:0}}") long dailyCallBudget) {
         this.users = users;
         this.resumes = resumes;
         this.jdbc = jdbc;
         this.clock = clock;
+        this.dailyCallBudget = dailyCallBudget;
     }
 
     static LocalDate localDate(Instant now, String timezone) {
@@ -80,6 +87,10 @@ public class SessionService {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "daily_limit",
                     "You've used today's 3 sessions. Come back tomorrow.");
         }
+        if (aiBudgetUsedUp()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "ai_budget",
+                    "MockMate has used up today's free AI allowance. Please try again tomorrow.");
+        }
         UUID id = UUID.randomUUID();
         jdbc.update("INSERT INTO sessions (id, user_id, resume_id, round_type, difficulty, turn_cap, local_date) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -90,6 +101,14 @@ public class SessionService {
         jdbc.update("INSERT INTO claim_status (session_id, claim_id, status) "
                 + "SELECT ?, c.id, 'untested' FROM claims c WHERE c.resume_id = ?", id, resume.getId());
         return new Created(id, DAILY_LIMIT - used - 1);
+    }
+
+    private boolean aiBudgetUsedUp() {
+        if (dailyCallBudget <= 0) {
+            return false;
+        }
+        Long calls = jdbc.queryForObject(AI_CALLS_24H, Long.class);
+        return calls != null && calls >= dailyCallBudget;
     }
 
     private int used(UUID userId, LocalDate day) {
