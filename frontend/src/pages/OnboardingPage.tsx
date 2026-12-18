@@ -198,7 +198,7 @@ function ConsentStep({ user, onBack, onSaved }: { user: Me; onBack: () => void; 
 
       <ul className="mt-6 space-y-3 text-ink-secondary">
         <li>We store your resume, answers and scores so you can track progress.</li>
-        <li>An AI model reads your resume and answer text to score it. It may be run by an outside company.</li><li>We hide contact details before the AI sees your text.</li><li>If you use voice, your browser may send speech to an outside company such as Google. We store no audio.</li>
+        <li>An AI model run by Groq, a company in the United States, reads your resume and answer text to ask questions and score answers. Groq says it does not keep the text by default. You can use a made-up resume if you prefer.</li><li>We hide contact details before the AI sees your text.</li><li>If you use voice, your browser may send speech to an outside company such as Google. We store no audio.</li>
         <li>We never sell your data.</li>
         <li>You can delete your resume, sessions or account any time in Settings.</li><li><a href="/privacy" target="_blank" rel="noreferrer" className="text-primary underline">Read the full privacy notice</a></li>
       </ul>

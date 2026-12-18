@@ -17,7 +17,9 @@ const sections = [
     title: 'How AI uses it',
     points: [
       'An AI model reads your resume and answer text to ask questions and score answers.',
-      'The AI model may be run by an outside company.',
+      'On the live site the AI model is run by Groq, a company in the United States. Your resume and answer text is sent there.',
+      'Groq says it does not keep this text by default. It may log it for up to 30 days to fix errors or stop abuse, unless Zero Data Retention is on. We have switched Zero Data Retention on for MockMate.',
+      'You can try MockMate with a made-up resume if you prefer not to use your real one.',
       'We hide contact details before the text goes to the AI. This may not catch everything.',
       'AI scores and feedback can be wrong.',
       'We log each AI call (time, model, size) to keep the service working. The log holds none of your text and is not linked to your account.',
