@@ -6,7 +6,7 @@ import { StatCard } from '../components/dashboard/StatCard';
 import { TrendChart } from '../components/dashboard/TrendChart';
 import { arrowSlide, primaryLink } from '../components/landing/landingStyles';
 import { TopicBreakdown } from '../components/report/TopicBreakdown';
-import { Button } from '../components/ui/Button';
+import { PracticeButton } from '../components/practice/PracticeButton';
 import { fetchDashboard } from '../lib/api/dashboard';
 import type { Dashboard } from '../lib/api/dashboard';
 import { formatDelta } from '../lib/attempts';
@@ -211,9 +211,7 @@ export default function DashboardPage() {
                       <p className="font-medium">{s.title}</p>
                       <p className="mt-1 text-sm text-ink-secondary">{s.text}</p>
                     </div>
-                    <Button variant="secondary" size="sm" disabled>
-                      Practise this · soon
-                    </Button>
+                    <PracticeButton round={s.round ?? 'technical'} focus={s.focus ? [s.focus] : undefined}>Practise this</PracticeButton>
                   </li>
                 );
               })}

@@ -181,12 +181,12 @@ public class DashboardService {
                 .forEach(c -> steps.add(new ReportService.Step("Explain: " + shorten(c.text()),
                         c.better() != null && !c.better().isBlank()
                                 ? "Try: " + c.better()
-                                : "Practise a short, specific answer with one real example.")));
+                                : "Practise a short, specific answer with one real example.", "project", c.text())));
         topics.stream()
                 .filter(t -> t.average() != null && t.average() < 7)
                 .min(Comparator.comparingDouble(ReportService.Topic::average))
                 .ifPresent(t -> steps.add(new ReportService.Step("Revisit " + t.name(),
-                        "Your average here is " + t.average() + " out of 10.")));
+                        "Your average here is " + t.average() + " out of 10.", ReportService.roundForTopic(t.name()), null)));
         return steps;
     }
 

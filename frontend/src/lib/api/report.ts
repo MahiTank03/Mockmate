@@ -19,6 +19,10 @@ export interface ReportTopic {
 export interface ReportStep {
   title: string;
   text: string;
+  /** The round that practises this step, when it can be started as a session. */
+  round?: string | null;
+  /** A claim to explain. It is asked first in that round. */
+  focus?: string | null;
 }
 
 /** A question that was retried: the average score of attempt 1 and attempt 2. */
