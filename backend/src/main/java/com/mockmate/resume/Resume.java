@@ -1,14 +1,14 @@
 package com.mockmate.resume;
 
+import java.time.Instant;
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
-import java.time.Instant;
-import java.util.UUID;
 
 /** Maps the resumes table from V1__init.sql. The parsed JSON columns are added in the next slice. */
 @Entity
@@ -50,6 +50,18 @@ public class Resume {
         r.userId = userId;
         r.fileRef = fileRef;
         r.source = SOURCE_UPLOAD;
+        r.parseStatus = STATUS_PENDING;
+        r.confirmed = false;
+        r.createdAt = now;
+        return r;
+    }
+
+    /** A resume the student types in by hand, for example when the PDF is a scan. It has no file. */
+    public static Resume manual(UUID userId, Instant now) {
+        Resume r = new Resume();
+        r.userId = userId;
+        r.fileRef = null;
+        r.source = "manual";
         r.parseStatus = STATUS_PENDING;
         r.confirmed = false;
         r.createdAt = now;
