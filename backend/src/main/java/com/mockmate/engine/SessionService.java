@@ -4,6 +4,10 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -22,6 +26,8 @@ import com.mockmate.resume.ResumeRepository;
 @Service
 public class SessionService {
     static final int DAILY_LIMIT = 3;
+    static final int MAX_FOCUS = 5;
+    static final int MAX_FOCUS_LENGTH = 200;
     static final String USED_TODAY =
             "SELECT coalesce(max(sessions_created), 0) FROM session_usage WHERE user_id = ? AND local_date = ?";
     static final String COUNT_UP =
@@ -67,6 +73,12 @@ public class SessionService {
 
     @Transactional
     public Created create(UUID userId, String round, String difficulty) {
+        return create(userId, round, difficulty, List.of());
+    }
+
+    /** focus names the skills or claims to ask about first. It may be empty or null. */
+    @Transactional
+    public Created create(UUID userId, String round, String difficulty, List<String> focus) {
         if (round == null || !ROUNDS.contains(round)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "validation_error", "Choose a round.", "roundType");
         }
@@ -92,15 +104,52 @@ public class SessionService {
                     "MockMate has used up today's free AI allowance. Please try again tomorrow.");
         }
         UUID id = UUID.randomUUID();
-        jdbc.update("INSERT INTO sessions (id, user_id, resume_id, round_type, difficulty, turn_cap, local_date) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                id, userId, resume.getId(), round, difficulty, TURN_CAP, java.sql.Date.valueOf(day));
+        jdbc.update("INSERT INTO sessions (id, user_id, resume_id, round_type, difficulty, turn_cap, local_date, focus) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, CAST(? AS text[]))",
+                id, userId, resume.getId(), round, difficulty, TURN_CAP, java.sql.Date.valueOf(day),
+                arrayLiteral(cleanFocus(focus)));
         jdbc.update(COUNT_UP, userId, java.sql.Date.valueOf(day));
         // Every claim starts as untested. The database copies the claim text, so the report
         // can still show it after the resume changes.
         jdbc.update("INSERT INTO claim_status (session_id, claim_id, status) "
                 + "SELECT ?, c.id, 'untested' FROM claims c WHERE c.resume_id = ?", id, resume.getId());
         return new Created(id, DAILY_LIMIT - used - 1);
+    }
+
+    /** At most 5 short names, with markup and control characters removed and no repeats. */
+    static List<String> cleanFocus(List<String> raw) {
+        if (raw == null) {
+            return List.of();
+        }
+        Map<String, String> found = new LinkedHashMap<>();
+        for (String item : raw) {
+            if (item == null) {
+                continue;
+            }
+            String text = item.replaceAll("[\\p{Cntrl}<>]", " ").replaceAll("\\s+", " ").strip();
+            if (text.length() > MAX_FOCUS_LENGTH) {
+                text = text.substring(0, MAX_FOCUS_LENGTH).strip();
+            }
+            if (!text.isEmpty()) {
+                found.putIfAbsent(text.toLowerCase(Locale.ROOT), text);
+            }
+            if (found.size() == MAX_FOCUS) {
+                break;
+            }
+        }
+        return List.copyOf(found.values());
+    }
+
+    /** A PostgreSQL text array written as text, for example {"Kafka","C++, \"x\""}. */
+    static String arrayLiteral(List<String> items) {
+        StringBuilder sb = new StringBuilder("{");
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append('"').append(items.get(i).replace("\\", "\\\\").replace("\"", "\\\"")).append('"');
+        }
+        return sb.append('}').toString();
     }
 
     private boolean aiBudgetUsedUp() {

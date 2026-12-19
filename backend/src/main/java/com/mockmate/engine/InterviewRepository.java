@@ -61,6 +61,11 @@ public class InterviewRepository {
                 to.name(), id, from.name()) == 1;
     }
 
+    /** The skills or claims this session was started to practise. Empty for a normal session. */
+    public List<String> focus(UUID sessionId) {
+        return jdbc.query("SELECT unnest(focus) FROM sessions WHERE id = ?", (rs, n) -> rs.getString(1), sessionId);
+    }
+
     public void savePlan(UUID id, String planJson, String model, String promptVersion, String rubricVersion) {
         jdbc.update("UPDATE sessions SET plan = CAST(? AS jsonb), model = ?, prompt_version = ?, "
                 + "rubric_version = ? WHERE id = ?", planJson, model, promptVersion, rubricVersion, id);
