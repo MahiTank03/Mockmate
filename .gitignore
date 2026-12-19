@@ -18,3 +18,7 @@ uploads/
 .vscode/
 *.iml
 .DS_Store
+
+# Study files: real student answers, never commit
+eval/export/
+eval/redact-extra.txt
