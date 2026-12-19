@@ -6,6 +6,7 @@ import { ClaimsReport } from '../components/report/ClaimsReport';
 import { ScoreRing } from '../components/report/ScoreRing';
 import { TopicBreakdown } from '../components/report/TopicBreakdown';
 import { DeleteSessionDialog } from '../components/sessions/DeleteSessionDialog';
+import { PracticeButton } from '../components/practice/PracticeButton';
 import { Button } from '../components/ui/Button';
 import { formatDelta } from '../lib/attempts';
 import { ApiError } from '../lib/api/client';
@@ -195,9 +196,7 @@ function ReportView({ id }: { id: string }) {
                   </span>
                   <h3 className="mt-4 font-semibold">{s.title}</h3>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-secondary">{s.text}</p>
-                  <Button variant="secondary" size="sm" disabled className="mt-4 self-start">
-                    Practise this · soon
-                  </Button>
+                  <PracticeButton round={s.round ?? 'technical'} focus={s.focus ? [s.focus] : undefined} className="mt-4 self-start">Practise this</PracticeButton>
                 </li>
               );
             })}

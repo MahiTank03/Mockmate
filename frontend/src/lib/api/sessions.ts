@@ -44,8 +44,10 @@ export function fetchToday() {
   return api<Today>('/sessions/today');
 }
 
-export function createSession(roundType: string, difficulty: string) {
-  return api<{ id: string; remaining: number }>('/sessions', { method: 'POST', body: { roundType, difficulty } });
+/** focus is optional: up to 5 skills or claims to ask about first. The server keeps at most 5. */
+export function createSession(roundType: string, difficulty: string, focus?: string[]) {
+  const body = focus && focus.length > 0 ? { roundType, difficulty, focus } : { roundType, difficulty };
+  return api<{ id: string; remaining: number }>('/sessions', { method: 'POST', body });
 }
 
 export function fetchInterview(id: string) {

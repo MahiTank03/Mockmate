@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { JdStatusBadge } from '../components/jd/JdStatusBadge';
+import { PracticeButton } from '../components/practice/PracticeButton';
 import { Button } from '../components/ui/Button';
 import { ApiError } from '../lib/api/client';
 import { JD_MAX, JD_MIN, matchJd } from '../lib/api/jd';
 import type { JdResult } from '../lib/api/jd';
+import { gapSkills, practiceNote } from '../lib/practiceFocus';
 
 export default function JdPage() {
   const [text, setText] = useState('');
@@ -31,7 +33,7 @@ export default function JdPage() {
     }
   }
 
-  const gaps = result ? result.needsPractice + result.missing : 0;
+  const focus = result ? gapSkills(result.rows) : { skills: [], total: 0 };
 
   return (
     <div>
@@ -124,11 +126,12 @@ export default function JdPage() {
             ))}
           </ul>
 
-          {gaps > 0 && (
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <Button variant="secondary" disabled>
-                Practise these skills · soon
-              </Button>
+          {focus.skills.length > 0 && (
+            <div className="mt-6">
+              <PracticeButton round="technical" focus={focus.skills} size="md">
+                Practise these skills
+              </PracticeButton>
+              <p className="mt-2 text-sm text-ink-secondary">{practiceNote(focus)}</p>
             </div>
           )}
 
