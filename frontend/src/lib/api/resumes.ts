@@ -69,6 +69,11 @@ export function confirmResume(id: string, data: ParsedResume) {
   return api<ResumeReview>(`/resumes/${id}`, { method: 'PUT', body: data });
 }
 
+/** Makes an empty resume with no file, for students who type their details in by hand. */
+export function createManualResume() {
+  return api<ResumeReview>('/resumes/manual', { method: 'POST' });
+}
+
 function toApiError(status: number, text: string): ApiError {
   try {
     const body = JSON.parse(text) as { error?: { code?: string; message?: string; field?: string | null } };

@@ -1,8 +1,9 @@
 import { AlertTriangle, Briefcase, GitBranch, GraduationCap, Plus, Trash2, X, Zap } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { addSkill } from '../../lib/resumeForm';
+import { MAX_SKILLS, addSkill } from '../../lib/resumeForm';
 import type { Draft, ProjectDraft } from '../../lib/resumeForm';
+import { suggestSkills } from '../../lib/skillSuggestions';
 import { Button } from '../ui/Button';
 import { TextField } from '../ui/TextField';
 
@@ -144,18 +145,37 @@ function Section({ icon, title, flagged, children }: { icon: ReactNode; title: s
   );
 }
 
+/** The skills box. While the student types it suggests skills, like the topic box on GitHub. */
 function SkillsEditor({ skills, onChange }: { skills: string[]; onChange: (skills: string[]) => void }) {
   const [input, setInput] = useState('');
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const listId = useId();
 
-  function add() {
-    onChange(addSkill(skills, input));
+  const options = open && skills.length < MAX_SKILLS ? suggestSkills(input, skills) : [];
+  const expanded = options.length > 0;
+
+  function pick(text: string) {
+    onChange(addSkill(skills, text));
     setInput('');
+    setOpen(false);
+    setActive(-1);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') {
+    if (e.key === 'ArrowDown' && expanded) {
       e.preventDefault();
-      add();
+      setActive((a) => (a + 1) % options.length);
+    } else if (e.key === 'ArrowUp' && expanded) {
+      e.preventDefault();
+      setActive((a) => (a <= 0 ? options.length - 1 : a - 1));
+    } else if (e.key === 'Escape' && expanded) {
+      e.preventDefault();
+      setOpen(false);
+      setActive(-1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      pick(expanded && options[active] ? options[active] : input);
     }
   }
 
@@ -182,16 +202,56 @@ function SkillsEditor({ skills, onChange }: { skills: string[]; onChange: (skill
         </ul>
       )}
       <div className="mt-4 flex gap-3">
-        <input
-          aria-label="Add a skill"
-          placeholder="Add a skill"
-          value={input}
-          maxLength={40}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={onKeyDown}
-          className="h-10 min-w-0 flex-1 rounded-md border border-line-strong bg-surface-raised px-4 text-[15px] text-ink outline-none focus:border-primary"
-        />
-        <Button variant="secondary" icon={<Plus className="size-4" aria-hidden />} onClick={add}>
+        <div className="relative min-w-0 flex-1">
+          <input
+            role="combobox"
+            aria-label="Add a skill"
+            aria-autocomplete="list"
+            aria-expanded={expanded}
+            aria-controls={expanded ? listId : undefined}
+            aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
+            autoComplete="off"
+            placeholder="Add a skill, for example Java"
+            value={input}
+            maxLength={40}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setOpen(true);
+              setActive(-1);
+            }}
+            onKeyDown={onKeyDown}
+            onBlur={() => {
+              setOpen(false);
+              setActive(-1);
+            }}
+            className="h-10 w-full rounded-md border border-line-strong bg-surface-raised px-4 text-[15px] text-ink outline-none focus:border-primary"
+          />
+          {expanded && (
+            <ul
+              id={listId}
+              role="listbox"
+              aria-label="Skill suggestions"
+              className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-auto rounded-md border border-line-strong bg-surface-raised py-1 shadow-glow"
+            >
+              {options.map((name, i) => (
+                <li
+                  key={name}
+                  id={`${listId}-${i}`}
+                  role="option"
+                  aria-selected={i === active}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => pick(name)}
+                  className={`cursor-pointer px-4 py-2 text-sm ${
+                    i === active ? 'bg-primary/10 text-primary' : 'text-ink hover:bg-primary/5'
+                  }`}
+                >
+                  {name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <Button variant="secondary" icon={<Plus className="size-4" aria-hidden />} onClick={() => pick(input)}>
           Add
         </Button>
       </div>

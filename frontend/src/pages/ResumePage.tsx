@@ -5,7 +5,14 @@ import { ClaimsPanel } from '../components/resume/ClaimsPanel';
 import { ReviewForm } from '../components/resume/ReviewForm';
 import { Button } from '../components/ui/Button';
 import { ApiError } from '../lib/api/client';
-import { confirmResume, fetchReview, parseResume, uploadResume, validateResumeFile } from '../lib/api/resumes';
+import {
+  confirmResume,
+  createManualResume,
+  fetchReview,
+  parseResume,
+  uploadResume,
+  validateResumeFile,
+} from '../lib/api/resumes';
 import type { ResumeInfo, ResumeReview } from '../lib/api/resumes';
 import { emptyDraft, firstProblem, fromDraft, toDraft } from '../lib/resumeForm';
 import type { Draft } from '../lib/resumeForm';
@@ -31,6 +38,8 @@ export default function ResumePage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [replacing, setReplacing] = useState(false);
+  const [manualBusy, setManualBusy] = useState(false);
+  const [manualError, setManualError] = useState<string | null>(null);
   const alive = useRef(true);
   const started = useRef(false);
 
@@ -113,6 +122,20 @@ export default function ResumePage() {
     }
   }
 
+  /** For a scanned PDF, or no PDF at all: an empty resume the student fills in on the form. */
+  async function onManual() {
+    setManualBusy(true);
+    setManualError(null);
+    try {
+      const review = await createManualResume();
+      if (alive.current) showReview(review);
+    } catch (err) {
+      if (alive.current) setManualError(messageFrom(err));
+    } finally {
+      if (alive.current) setManualBusy(false);
+    }
+  }
+
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -146,7 +169,25 @@ export default function ResumePage() {
         </p>
       )}
 
-      {view.kind === 'none' && <UploadPanel onUploaded={(info) => void parse(info.id)} />}
+      {view.kind === 'none' && (
+        <>
+          <UploadPanel onUploaded={(info) => void parse(info.id)} />
+          <section className="mt-6 rounded-xl border border-line bg-surface p-6">
+            <h2 className="text-lg font-semibold tracking-heading">No PDF, or a scanned one?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+              Type your education, skills and projects in yourself. It takes a few minutes.
+            </p>
+            <Button variant="secondary" className="mt-4" loading={manualBusy} onClick={() => void onManual()}>
+              Enter my details manually
+            </Button>
+            {manualError && (
+              <p role="alert" className="mt-4 rounded-md border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+                {manualError}
+              </p>
+            )}
+          </section>
+        </>
+      )}
 
       {view.kind === 'reading' && (
         <div role="status" className="mt-10 rounded-xl border border-primary/30 bg-surface px-6 py-14 text-center">
@@ -262,4 +303,3 @@ function UploadPanel({ onUploaded }: { onUploaded: (resume: ResumeInfo) => void 
     </div>
   );
 }
-
