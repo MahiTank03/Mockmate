@@ -1,4 +1,4 @@
-import { FileText, History as HistoryIcon, Home, Settings, Target } from 'lucide-react';
+import { FileText, History as HistoryIcon, Home, Layers, Settings, Target } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export interface NavItem {
@@ -13,6 +13,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', title: 'Dashboard', Icon: Home },
   { to: '/practice', label: 'Practice', title: 'Practice', Icon: Target },
   { to: '/resume', label: 'Resume', title: 'Resume', Icon: FileText },
+  { to: '/jd', label: 'JD matcher', title: 'Match a job description', Icon: Layers },
   { to: '/history', label: 'History', title: 'History', Icon: HistoryIcon },
   { to: '/settings', label: 'Settings', title: 'Settings', Icon: Settings },
 ];

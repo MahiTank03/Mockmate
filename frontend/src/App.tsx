@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage';
 import DesignPreview from './pages/DesignPreview';
 import HistoryPage from './pages/HistoryPage';
 import InterviewPage from './pages/InterviewPage';
+import JdPage from './pages/JdPage';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import OnboardingPage from './pages/OnboardingPage';
@@ -13,7 +14,6 @@ import PracticePage from './pages/PracticePage';
 import PrivacyPage from './pages/PrivacyPage';
 import ReportPage from './pages/ReportPage';
 import ResumePage from './pages/ResumePage';
-import SectionPlaceholder from './pages/SectionPlaceholder';
 import SettingsPage from './pages/SettingsPage';
 import SignupPage from './pages/SignupPage';
 
@@ -54,10 +54,7 @@ export default function App() {
         <Route path="/session/:id/report" element={<ReportPage />} />
         <Route path="/resume" element={<ResumePage />} />
         <Route path="/history" element={<HistoryPage />} />
-        <Route
-          path="/jd"
-          element={<SectionPlaceholder title="Match a job description" text="See which required skills your resume already covers." />}
-        />
+        <Route path="/jd" element={<JdPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
 
