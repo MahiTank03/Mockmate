@@ -58,6 +58,7 @@ class ConsistencyEvalTest {
                             UUID.nameUUIDFromBytes(s.id().getBytes(StandardCharsets.UTF_8)), s.claim(), List.of()));
 
             for (int run = 1; run <= runs; run++) {
+                java.util.concurrent.locks.LockSupport.parkNanos(Long.getLong("pauseSeconds", 0L) * 1_000_000_000L);
                 long started = System.nanoTime();
                 Optional<Evaluation> result = evaluator.evaluate(
                         new AnswerEvaluator.Input(s.difficulty(), s.question(), s.answer(), claims));
