@@ -76,7 +76,7 @@ public class InterviewService {
             }
             ParsedResume resume = ResumeData.fromStored(
                     resumes.findParsedJson(s.resumeId(), userId).orElse(null));
-            List<PlannedTopic> plan = QuestionPlanner.plan(s.round(), s.difficulty(), resume, claimsOf(s));
+            List<PlannedTopic> plan = QuestionPlanner.plan(s.round(), s.difficulty(), resume, claimsOf(s), repo.focus(sessionId));
             String question = writer.write(plan.get(0), s.difficulty(), List.of());
             tx.executeWithoutResult(status -> {
                 if (repo.move(sessionId, PLANNED, ASKING)) {

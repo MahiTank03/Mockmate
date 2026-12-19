@@ -1,5 +1,7 @@
 package com.mockmate.engine;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +17,8 @@ import com.mockmate.auth.AuthenticatedUser;
 @RestController
 @RequestMapping("/api/v1/sessions")
 public class SessionController {
-    public record NewSession(String roundType, String difficulty) {}
+    /** focus is optional: skills or claims to ask about first. */
+    public record NewSession(String roundType, String difficulty, List<String> focus) {}
 
     private final SessionService sessions;
 
@@ -32,6 +35,6 @@ public class SessionController {
     @ResponseStatus(HttpStatus.CREATED)
     public SessionService.Created create(@RequestAttribute(AuthFilter.USER_ATTR) AuthenticatedUser caller,
                                          @RequestBody NewSession body) {
-        return sessions.create(caller.id(), body.roundType(), body.difficulty());
+        return sessions.create(caller.id(), body.roundType(), body.difficulty(), body.focus());
     }
 }

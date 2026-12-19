@@ -15,6 +15,12 @@ public final class QuestionPlanner {
     private QuestionPlanner() {}
 
     public static List<PlannedTopic> plan(String round, String difficulty, ParsedResume resume, List<Claim> claims) {
+        return plan(round, difficulty, resume, claims, List.of());
+    }
+
+    /** A session with a focus asks about those skills or claims first, then fills the rest from the normal list. */
+    public static List<PlannedTopic> plan(String round, String difficulty, ParsedResume resume, List<Claim> claims,
+                                          List<String> focus) {
         List<PlannedTopic> byImportance = switch (round) {
             case "hr" -> hr(claims);
             case "technical" -> technical(resume, claims);
@@ -27,10 +33,37 @@ public final class QuestionPlanner {
             case "advanced" -> 10;
             default -> 9;
         };
-        return byImportance.stream()
+        return withFocus(byImportance, focus, claims).stream()
                 .limit(size)
                 .sorted(Comparator.comparingInt(PlannedTopic::level))
                 .toList();
+    }
+
+    /** Focus items come first. One that matches a claim keeps that claim, so its result is saved. */
+    private static List<PlannedTopic> withFocus(List<PlannedTopic> normal, List<String> focus, List<Claim> claims) {
+        if (focus == null || focus.isEmpty()) {
+            return normal;
+        }
+        List<PlannedTopic> out = new ArrayList<>();
+        for (String raw : focus) {
+            String item = raw.strip();
+            Claim exact = claims.stream().filter(c -> c.getText().equalsIgnoreCase(item)).findFirst().orElse(null);
+            if (exact != null) {
+                out.add(new PlannedTopic("Project", "Ask the student to explain exactly how they did this.",
+                        exact.getText(), exact.getId(), 1));
+            } else {
+                out.add(new PlannedTopic("Skills", "Ask one practical question that checks real understanding of this skill.",
+                        item, skillClaim(claims, item), 1));
+            }
+        }
+        for (PlannedTopic topic : normal) {
+            boolean repeat = !topic.subject().isEmpty()
+                    && out.stream().anyMatch(f -> f.subject().equalsIgnoreCase(topic.subject()));
+            if (!repeat) {
+                out.add(topic);
+            }
+        }
+        return out;
     }
 
     private static List<PlannedTopic> hr(List<Claim> claims) {

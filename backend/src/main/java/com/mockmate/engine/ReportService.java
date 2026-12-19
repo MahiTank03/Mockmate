@@ -25,7 +25,12 @@ public class ReportService {
 
     public record Topic(String name, int answers, Double average) {}
 
-    public record Step(String title, String text) {}
+    /** round and focus are set when the step can be practised as a session. focus is a claim to explain. */
+    public record Step(String title, String text, String round, String focus) {
+        public Step(String title, String text) {
+            this(title, text, null, null);
+        }
+    }
 
     /** One question that was retried. first and second are the average of the three scores. */
     public record RetryResult(String question, double first, double second, double change) {}
@@ -220,15 +225,25 @@ public class ReportService {
                 String text = c.better() != null && !c.better().isBlank()
                         ? "Try: " + c.better()
                         : "Practise a short, specific answer with one real example.";
-                steps.add(new Step("Explain: " + shorten(c.text()), text));
+                steps.add(new Step("Explain: " + shorten(c.text()), text, "project", c.text()));
             }
         }
         topics.stream()
                 .filter(t -> t.average() != null && t.average() < 7)
                 .min(Comparator.comparingDouble(Topic::average))
                 .ifPresent(t -> steps.add(new Step("Revisit " + t.name(),
-                        "Your average here was " + t.average() + " out of 10.")));
+                        "Your average here was " + t.average() + " out of 10.", roundForTopic(t.name()), null)));
         return steps;
+    }
+
+    /** The round that practises a topic of the report. */
+    static String roundForTopic(String topic) {
+        return switch (topic == null ? "" : topic) {
+            case "Communication" -> "hr";
+            case "DSA" -> "dsa";
+            case "Project" -> "project";
+            default -> "technical";
+        };
     }
 
     private static String shorten(String text) {
