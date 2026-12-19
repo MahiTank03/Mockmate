@@ -1,7 +1,8 @@
 import { ArrowRight, Check, Code, GitBranch, Target, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ActiveSessionBanner } from '../components/practice/ActiveSessionBanner'; import { Button } from '../components/ui/Button';
+import { ActiveSessionBanner } from '../components/practice/ActiveSessionBanner';
+import { Button } from '../components/ui/Button';
 import { Segmented } from '../components/ui/Segmented';
 import { createSession, fetchToday } from '../lib/api/sessions';
 import type { Today } from '../lib/api/sessions';
@@ -59,7 +60,9 @@ export default function PracticePage() {
         <p className="mt-2 text-ink-secondary">Questions are built from your confirmed resume.</p>
       </div>
 
-      <ActiveSessionBanner /><div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ActiveSessionBanner />
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {rounds.map(({ id, title, text, Icon, tone }, i) => {
           const selected = round === id;
           return (
@@ -106,16 +109,16 @@ export default function PracticePage() {
           />
         </section>
         <section className="rounded-xl border border-line bg-surface p-6">
-          <label htmlFor="jd" className="block text-sm font-medium">
-            Job description <span className="text-ink-muted">· coming soon</span>
-          </label>
-          <textarea
-            id="jd"
-            disabled
-            rows={3}
-            placeholder="Soon you can paste a job description to shape the questions."
-            className="mt-2 w-full resize-none rounded-md border border-line-strong bg-surface-raised p-4 text-[15px] opacity-60"
-          />
+          <p className="text-sm font-medium">Job description</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+            Paste a job description to see which required skills your resume already covers.
+          </p>
+          <Link
+            to="/jd"
+            className="mt-4 inline-flex h-10 items-center rounded-sm border border-line-strong bg-surface px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-surface-raised"
+          >
+            Match a job description
+          </Link>
         </section>
       </div>
 
