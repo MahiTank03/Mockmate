@@ -25,3 +25,5 @@ eval/redact-extra.txt
 
 # Made-up demo reports, never real results
 eval/results/agreement-DEMO-*
+
+backups/

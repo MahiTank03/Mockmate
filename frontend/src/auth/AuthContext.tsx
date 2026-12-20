@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 import { fetchMe, login as loginRequest, logout as logoutRequest } from '../lib/api/auth';
 import type { Me } from '../lib/api/auth';
+import { SESSION_EXPIRED_EVENT } from '../lib/api/client';
 
 interface AuthValue {
   user: Me | null;
@@ -26,6 +27,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => { if (active) setUser(null); }) // 401 just means "not logged in"
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
+  }, []);
+
+  // When any request finds the login has run out, forget the user. The route guard then sends them to the login page.
+  useEffect(() => {
+    const expired = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, expired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, expired);
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {

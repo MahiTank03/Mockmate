@@ -12,6 +12,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Sent on the window when the server says the login has run out, so the app can send the person to the login page. */
+export const SESSION_EXPIRED_EVENT = 'mockmate:session-expired';
+
 interface ErrorBody {
   error?: { code?: string; message?: string; field?: string | null };
 }
@@ -38,6 +41,10 @@ export async function api<T>(path: string, options: { method?: string; body?: un
     body = (await res.json()) as ErrorBody;
   } catch {
     // reply wasn't JSON; fall back to a generic message
+  }
+  // A wrong password is also a 401, but it has its own code, so only "unauthorized" means the login ran out.
+  if (res.status === 401 && body.error?.code === 'unauthorized') {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
   }
   throw new ApiError(
     res.status,
