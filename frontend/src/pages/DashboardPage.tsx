@@ -13,6 +13,9 @@ import { formatDelta } from '../lib/attempts';
 import { daysAgoText } from '../lib/relativeDay';
 import { firstName, greetingFor } from '../lib/userDisplay';
 
+const panel = "rounded-xl border border-line bg-surface transition-all duration-300 hover:border-primary/30 hover:shadow-glow motion-safe:animate-rise";
+const after = (ms: number) => ({ animationDelay: `${ms}ms` });
+
 const stepStyles = [
   { Icon: Code, tone: 'border-primary/40 bg-primary/10 text-primary' },
   { Icon: GitBranch, tone: 'border-danger/40 bg-danger/10 text-danger' },
@@ -31,7 +34,7 @@ interface Loaded {
   failed: boolean;
 }
 
-export default function DashboardPage() {
+function DashboardContent() {
   const { user } = useAuth();
   const name = user ? firstName(user) : null;
   const greeting = greetingFor(new Date().getHours());
@@ -123,21 +126,21 @@ export default function DashboardPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          Icon={Clock}
+          Icon={Clock} delay={0}
           label="Sessions completed"
           value={data.sessionsCompleted}
           note={`${data.sessionsThisWeek} this week`}
           tone="text-primary"
         />
         <StatCard
-          Icon={BarChart3}
+          Icon={BarChart3} delay={90}
           label="Average score"
           value={data.averageScore === null ? '—' : data.averageScore.toFixed(1)}
           note={data.averageNote ?? ''}
           tone="text-violet"
         />
         <StatCard
-          Icon={RefreshCw}
+          Icon={RefreshCw} delay={180}
           label="Retry improvement"
           value={data.retryImprovement === null ? '—' : formatDelta(data.retryImprovement)}
           note={
@@ -148,7 +151,7 @@ export default function DashboardPage() {
           tone="text-success"
         />
         <StatCard
-          Icon={Flag}
+          Icon={Flag} delay={270}
           label="Claims defended"
           value={data.claimsTested > 0 ? `${data.claimsDefended} / ${data.claimsTested}` : '—'}
           note={
@@ -161,7 +164,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section aria-labelledby="trend-heading" className="rounded-xl border border-line bg-surface p-6">
+        <section aria-labelledby="trend-heading" style={after(350)} className={`${panel} p-6`}>
           <div className="flex items-center justify-between gap-3">
             <h2 id="trend-heading" className="text-lg font-medium">
               Score trend
@@ -177,7 +180,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <section aria-labelledby="ready-heading" className="rounded-xl border border-line bg-surface p-6">
+        <section aria-labelledby="ready-heading" style={after(450)} className={`${panel} p-6`}>
           <div className="flex items-center justify-between gap-3">
             <h2 id="ready-heading" className="text-lg font-medium">
               Readiness
@@ -192,7 +195,7 @@ export default function DashboardPage() {
           <p className="mt-4 text-sm leading-relaxed text-ink-secondary">{readiness.text}</p>
         </section>
 
-        <section aria-labelledby="steps-heading" className="rounded-xl border border-line bg-surface p-6">
+        <section aria-labelledby="steps-heading" style={after(550)} className={`${panel} p-6`}>
           <h2 id="steps-heading" className="text-lg font-medium">
             Recommended next steps
           </h2>
@@ -219,6 +222,15 @@ export default function DashboardPage() {
           )}
         </section>
       </div>
+    </div>
+  );
+}
+
+/** One steady wrapper, so the page fades in once and does not replay when its data arrives. */
+export default function DashboardPage() {
+  return (
+    <div className="motion-safe:animate-fade-up">
+      <DashboardContent />
     </div>
   );
 }

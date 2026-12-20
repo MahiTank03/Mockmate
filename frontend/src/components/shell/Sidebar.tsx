@@ -17,16 +17,17 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav aria-label="Main" className="mt-10 flex flex-col gap-1.5">
-        {NAV_ITEMS.map(({ to, label, Icon }) => (
+        {NAV_ITEMS.map(({ to, label, Icon }, i) => (
           <NavLink
             key={to}
             to={to}
             onClick={onNavigate}
+            style={{ animationDelay: `${i * 60}ms` }}
             className={({ isActive }) =>
-              `group relative flex h-11 items-center gap-3 rounded-md px-4 text-[15px] font-medium transition-colors ${
+              `group relative flex h-11 items-center gap-3 rounded-md px-4 text-[15px] font-medium transition-all duration-200 motion-safe:animate-fade-up ${
                 isActive || (to === '/history' && onReport)
-                  ? 'bg-primary/10 text-primary ring-1 ring-inset ring-primary/25 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary'
-                  : 'text-ink-secondary hover:bg-surface-raised hover:text-ink'
+                  ? 'bg-primary/10 text-primary shadow-glow ring-1 ring-inset ring-primary/25 before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary'
+                  : 'text-ink-secondary hover:translate-x-1 hover:bg-surface-raised hover:text-ink'
               }`
             }
           >
@@ -45,9 +46,9 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         Home page
       </Link>
 
-      <div className="mt-auto rounded-lg border border-line bg-surface p-4">
+      <div className="mt-auto rounded-lg border border-line bg-surface p-4 transition-all duration-300 hover:border-primary/30 hover:shadow-glow">
         <p className="flex items-center gap-2 text-sm font-semibold">
-          <ShieldCheck className="size-4" aria-hidden />
+          <ShieldCheck className="size-4 text-success" aria-hidden />
           Your data
         </p>
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary">

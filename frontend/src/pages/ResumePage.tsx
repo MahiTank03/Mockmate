@@ -1,4 +1,4 @@
-﻿import { Check, RefreshCw } from 'lucide-react';
+import { Check, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ResumeDropzone } from '../components/onboarding/ResumeDropzone';
 import { ClaimsPanel } from '../components/resume/ClaimsPanel';
@@ -28,7 +28,7 @@ function messageFrom(err: unknown): string {
   return err instanceof ApiError ? err.message : 'Something went wrong. Try again.';
 }
 
-export default function ResumePage() {
+function ResumeContent() {
   const [view, setView] = useState<View>({ kind: 'loading' });
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [baseline, setBaseline] = useState(() => JSON.stringify(emptyDraft()));
@@ -164,9 +164,8 @@ export default function ResumePage() {
       </div>
 
       {view.kind === 'loading' && (
-        <p role="status" className="mt-10 text-ink-secondary">
-          Loading...
-        </p>
+        <><div role="status" aria-label="Loading your resume" className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"><div className="h-[420px] rounded-xl border border-line bg-surface motion-safe:animate-pulse" /><div className="h-48 rounded-xl border border-line bg-surface motion-safe:animate-pulse" /></div><p className="sr-only">
+          Loading...</p></>
       )}
 
       {view.kind === 'none' && (
@@ -300,6 +299,15 @@ function UploadPanel({ onUploaded }: { onUploaded: (resume: ResumeInfo) => void 
           {error}
         </p>
       )}
+    </div>
+  );
+}
+
+/** One steady wrapper, so the page fades in once and does not replay when its data arrives. */
+export default function ResumePage() {
+  return (
+    <div className="motion-safe:animate-fade-up">
+      <ResumeContent />
     </div>
   );
 }

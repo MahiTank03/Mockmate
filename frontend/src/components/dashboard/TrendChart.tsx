@@ -41,11 +41,32 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
             </text>
           </g>
         ))}
-        <path d={area} fill="url(#trend-fill)" />
-        <path d={line} fill="none" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" className="stroke-primary" />
+        <path
+          d={area}
+          fill="url(#trend-fill)"
+          className="motion-safe:animate-fade-in"
+          style={{ animationDelay: '900ms' }}
+        />
+        <path
+          d={line}
+          fill="none"
+          pathLength={1}
+          strokeDasharray={1}
+          strokeWidth={3}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          className="stroke-primary motion-safe:animate-draw"
+        />
         {points.map((p, i) => (
           <g key={p.label}>
-            <circle cx={x(i)} cy={y(p.overall)} r={5} strokeWidth={2.5} className="fill-bg stroke-primary" />
+            <circle
+              cx={x(i)}
+              cy={y(p.overall)}
+              r={5}
+              strokeWidth={2.5}
+              className="fill-bg stroke-primary motion-safe:animate-fade-in"
+              style={{ animationDelay: `${700 + i * 120}ms` }}
+            />
             <text x={x(i)} y={H - 8} textAnchor="middle" className="fill-ink-secondary text-[12px]">
               {p.label}
             </text>

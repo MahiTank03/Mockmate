@@ -34,6 +34,22 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(18px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        'fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        draw: {
+          '0%': { strokeDashoffset: '1' },
+          '100%': { strokeDashoffset: '0' },
+        },
+        reveal: {
+          '0%': { maxHeight: '0px', opacity: '0' },
+          '100%': { maxHeight: '240px', opacity: '1' },
+        },
+        rise: {
+          '0%': { transform: 'translateY(14px)' },
+          '100%': { transform: 'translateY(0)' },
+        },
         float: {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-8px)' },
@@ -60,6 +76,10 @@ export default {
       animation: {
         // "backwards" = hidden during the delay, then the normal styles take over (so hover still works)
         'fade-up': 'fade-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards',
+        'fade-in': 'fade-in 0.6s ease-out backwards',
+        rise: 'rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards',
+        reveal: 'reveal 0.5s ease-out backwards',
+        draw: 'draw 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s backwards',
         float: 'float 6s ease-in-out infinite',
         drift: 'drift 18s ease-in-out infinite',
         scan: 'scan 4.5s ease-in-out infinite',

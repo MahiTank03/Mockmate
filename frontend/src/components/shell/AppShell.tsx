@@ -16,7 +16,7 @@ export function AppShell() {
         Skip to content
       </a>
 
-      <aside className="hidden border-r border-line bg-surface/40 lg:sticky lg:top-0 lg:block lg:h-screen">
+      <aside className="hidden border-r border-line bg-gradient-to-b from-surface/70 to-surface/30 lg:sticky lg:top-0 lg:block lg:h-screen">
         <SidebarContent />
       </aside>
       <MobileDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
