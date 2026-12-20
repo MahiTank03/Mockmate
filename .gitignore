@@ -22,3 +22,6 @@ uploads/
 # Study files: real student answers, never commit
 eval/export/
 eval/redact-extra.txt
+
+# Made-up demo reports, never real results
+eval/results/agreement-DEMO-*

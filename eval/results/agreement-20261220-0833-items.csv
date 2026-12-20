@@ -1,0 +1,5 @@
+item_id,round,ai_correctness,ai_depth,ai_clarity,ai_overall,raters,human_correctness,human_depth,human_clarity,human_overall,ai_minus_human_overall
+Q001,project,2.00,1.00,4.00,2.30,0,,,,,
+Q002,project,0.00,0.00,0.00,0.00,0,,,,,
+Q003,hr,4.00,3.00,5.00,4.00,0,,,,,
+Q004,technical,2.00,1.00,4.00,2.30,0,,,,,
