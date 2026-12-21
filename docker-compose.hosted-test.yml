@@ -1,0 +1,19 @@
+services:
+  hosted:
+    build:
+      context: .
+      dockerfile: Dockerfile.hosted
+    env_file: .env
+    environment:
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      ALLOWED_ORIGIN: http://localhost:8000
+      COOKIE_SECURE: "false"
+      PORT: "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+    memswap_limit: 512m
+    ports:
+      - "127.0.0.1:8000:8000"

@@ -27,3 +27,5 @@ eval/redact-extra.txt
 eval/results/agreement-DEMO-*
 
 backups/
+
+.env.neon
