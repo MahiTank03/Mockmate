@@ -124,7 +124,7 @@ export function ResumeStep({ onBack, onFinished }: { onBack: () => void; onFinis
 
       <p className="mt-5 flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/5 px-4 py-3 text-sm text-ink-secondary">
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-        Scanned PDF? We can&rsquo;t read scans yet. Export your resume as a text PDF and upload that, or press &ldquo;Skip for now&rdquo; and type your details in by hand on the Resume page.
+        Scanned PDF? We read clear scans too, but a blurry one can come out wrong, so check every field. Or press &ldquo;Skip for now&rdquo; and type your details in by hand on the Resume page.
       </p>
 
       {error && (
