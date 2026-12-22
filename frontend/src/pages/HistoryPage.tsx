@@ -150,15 +150,15 @@ export default function HistoryPage() {
         ) : (
           <div aria-busy={loading} className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
             <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-              <table className="w-full min-w-[640px] text-left text-sm">
+              <table className="w-full min-w-[480px] sm:min-w-[640px] text-left text-sm">
                 <caption className="sr-only">Your past sessions, newest first</caption>
                 <thead className="bg-surface-raised text-ink-secondary">
                   <tr>
-                    <th scope="col" className="px-6 py-4 font-normal">Date</th>
-                    <th scope="col" className="px-6 py-4 font-normal">Round</th>
-                    <th scope="col" className="px-6 py-4 font-normal">Overall</th>
-                    <th scope="col" className="px-6 py-4 font-normal">Claims defended</th>
-                    <th scope="col" className="px-6 py-4 font-normal">
+                    <th scope="col" className="px-3 py-3 font-normal sm:px-6 sm:py-4">Date</th>
+                    <th scope="col" className="px-3 py-3 font-normal sm:px-6 sm:py-4">Round</th>
+                    <th scope="col" className="px-3 py-3 font-normal sm:px-6 sm:py-4">Overall</th>
+                    <th scope="col" className="px-3 py-3 font-normal sm:px-6 sm:py-4">Claims defended</th>
+                    <th scope="col" className="px-3 py-3 font-normal sm:px-6 sm:py-4">
                       <span className="sr-only">Actions</span>
                     </th>
                   </tr>
@@ -166,18 +166,18 @@ export default function HistoryPage() {
                 <tbody>
                   {data.sessions.map((s) => (
                     <tr key={s.id} className="border-t border-line transition-colors hover:bg-surface-raised/60">
-                      <td className="px-6 py-5">{dateOf(s.startedAt)}</td>
-                      <td className="px-6 py-5">
+                      <td className="px-3 py-4 sm:px-6 sm:py-5">{dateOf(s.startedAt)}</td>
+                      <td className="px-3 py-4 sm:px-6 sm:py-5">
                         <span className="rounded-full border border-line-strong px-3 py-1">
                           {roundNames[s.round] ?? s.round}
                         </span>
                         {s.status === 'abandoned' && <span className="ml-2 text-xs text-ink-secondary">Abandoned</span>}
                       </td>
-                      <td className="px-6 py-5 font-mono">{s.overall === null ? '—' : s.overall.toFixed(1)}</td>
-                      <td className="px-6 py-5 font-mono">
+                      <td className="px-3 py-4 sm:px-6 sm:py-5 font-mono">{s.overall === null ? '—' : s.overall.toFixed(1)}</td>
+                      <td className="px-3 py-4 sm:px-6 sm:py-5 font-mono">
                         {s.claimsTested > 0 ? `${s.claimsDefended} / ${s.claimsTested}` : '—'}
                       </td>
-                      <td className="px-6 py-5">
+                      <td className="px-3 py-4 sm:px-6 sm:py-5">
                         <div className="flex items-center justify-end gap-4">
                           <Link to={`/session/${s.id}/report`} className="font-medium text-primary hover:underline">
                             Open report

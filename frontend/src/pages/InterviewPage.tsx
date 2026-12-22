@@ -330,8 +330,8 @@ export default function InterviewPage() {
       <Glow />
       <header className="sticky top-0 z-20 grid min-h-[76px] grid-cols-[1fr_auto] items-center gap-4 border-b border-line bg-bg/85 px-5 py-3 backdrop-blur sm:px-10 md:grid-cols-[1fr_auto_1fr]">
         <div className="flex items-center gap-5">
-          <Logo />
-          <div className="border-l border-line pl-5">
+          <div className="hidden sm:block"><Logo /></div>
+          <div className="sm:border-l sm:border-line sm:pl-5">
             <p className="text-sm font-semibold">{roundNames[view.round] ?? view.round}</p>
             <p className="text-xs capitalize text-ink-secondary">{view.difficulty}</p>
           </div>
@@ -342,7 +342,7 @@ export default function InterviewPage() {
               <p className="text-sm text-ink-secondary">
                 Question {view.questionNumber} of {view.questionCount}
               </p>
-              <div className="h-1.5 w-56 overflow-hidden rounded-full bg-line" aria-hidden>
+              <div className="h-1.5 w-32 overflow-hidden rounded-full bg-line sm:w-56" aria-hidden>
                 <div
                   className="h-full rounded-full bg-primary transition-all duration-700"
                   style={{ width: `${(view.questionNumber / view.questionCount) * 100}%` }}
@@ -351,24 +351,24 @@ export default function InterviewPage() {
             </>
           )}
         </div>
-        <div className="flex items-center gap-3 justify-self-end">
+        <div className="flex items-center gap-2 justify-self-end sm:gap-3">
           {supported && (
             <button
               type="button"
               aria-pressed={voiceOn}
               onClick={toggleVoice}
-              className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-2 text-sm text-ink-secondary transition-colors hover:border-primary/40"
+              className="flex items-center gap-2 whitespace-nowrap rounded-xl border border-line px-3 py-2 text-sm text-ink-secondary transition-colors hover:border-primary/40 sm:px-3.5"
             >
               {voiceOn ? <Volume2 className="size-4 text-primary" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
               Voice {voiceOn ? 'on' : 'off'}
             </button>
           )}
           {active ? (
-            <Button variant="secondary" size="sm" disabled={!!busy} onClick={endSession}>
+            <Button variant="secondary" size="sm" className="whitespace-nowrap" disabled={!!busy} onClick={endSession}>
               End session
             </Button>
           ) : (
-            <Link to="/practice" className="text-sm text-primary underline">
+            <Link to="/practice" className="whitespace-nowrap text-sm text-primary underline">
               Back to Practice
             </Link>
           )}

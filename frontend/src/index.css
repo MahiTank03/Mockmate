@@ -7,9 +7,9 @@
 @tailwind utilities;
 
 @layer base {
-  html { color-scheme: dark; }
+  html { color-scheme: dark; overflow-x: hidden; }
   body {
-    @apply bg-bg font-sans text-ink antialiased;
+    @apply bg-bg font-sans text-ink antialiased overflow-x-hidden;
     font-feature-settings: 'cv11', 'ss01';
   }
   :focus-visible { @apply shadow-focus outline-none; }
