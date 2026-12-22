@@ -1,5 +1,13 @@
 # MockMate
 
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-f89820?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4-6db33f?style=flat-square&logo=springboot&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61dafb?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ed?style=flat-square&logo=docker&logoColor=white)
+
 **Resume-aware AI interview practice for IT students.**
 MockMate finds the claims on your resume that you can't defend, and helps you fix them before the real interview.
 
@@ -9,6 +17,16 @@ Built for B.Tech CS, BCA, MCA and fresh-graduate students preparing for campus p
 > It runs on a free host that goes to sleep when nobody visits. The first visit after a quiet time can take several minutes while the backend starts. See [Hosting](#hosting).
 
 ---
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Landing page](docs/screenshots/landing.png)<br>**Landing page.** The pitch, the rounds and how it works. | ![Resume review](docs/screenshots/resume.png)<br>**Resume review.** The AI reads your resume, you fix it, and claims are built from it. |
+| ![Interview](docs/screenshots/interview.png)<br>**Interview.** One question at a time, with follow-ups when an answer is weak. | ![Report](docs/screenshots/report.png)<br>**Report.** It opens with the claims you couldn't defend. |
+
+![Dashboard](docs/screenshots/dashboard.png)
+**Dashboard.** Score trend, topic strength, readiness and retry improvement.
 
 ## Why this exists
 
