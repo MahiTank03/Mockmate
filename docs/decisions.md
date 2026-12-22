@@ -134,3 +134,4 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - MM-145: phone layout. The interview top bar fits small screens (logo hidden, shorter progress bar, buttons do not wrap), the page can no longer be wider than the screen, and the History table uses less padding on phones.
 - MM-146: an answer scoring 7 or more moves on to the next main question. Follow-ups (max 2 per question, set by NextStep) are only asked after weaker answers. The interview counter shows follow-up when the current card is one.
 - MM-147: repo polish. README badges and screenshots section (docs/screenshots). No license and no authors line, on purpose. Both remotes get the same files with the normal push.
+- MM-148: contributors. Removed the Co-Authored-By lines from the history of main, so only the owner shows as contributor. No co-author lines in new commits.
