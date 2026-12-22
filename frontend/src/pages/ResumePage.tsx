@@ -1,4 +1,4 @@
-import { Check, RefreshCw } from 'lucide-react';
+import { Check, RefreshCw, Upload, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ResumeDropzone } from '../components/onboarding/ResumeDropzone';
 import { ClaimsPanel } from '../components/resume/ClaimsPanel';
@@ -239,7 +239,7 @@ function ResumeContent() {
           )}
 
           <div className="mt-6">
-            <Button variant="ghost" size="sm" onClick={() => setReplacing((r) => !r)}>
+            <Button variant="outline" onClick={() => setReplacing((r) => !r)} icon={replacing ? <X className="size-4" aria-hidden /> : <Upload className="size-4" aria-hidden />}>
               {replacing ? 'Cancel' : 'Upload a different PDF'}
             </Button>
             {replacing && <UploadPanel onUploaded={(info) => void parse(info.id)} />}

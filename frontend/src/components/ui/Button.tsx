@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
@@ -8,6 +8,7 @@ const variants: Record<Variant, string> = {
   secondary: 'bg-surface text-ink border border-line-strong hover:bg-surface-raised',
   ghost: 'text-ink-secondary hover:text-ink hover:bg-surface-raised',
   danger: 'text-danger border border-danger/50 bg-danger/5 hover:bg-danger/10',
+  outline: 'text-primary border border-primary/50 bg-primary/5 font-medium hover:bg-primary/10 hover:border-primary hover:shadow-glow',
 };
 
 const sizes: Record<Size, string> = {

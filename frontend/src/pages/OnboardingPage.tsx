@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthContext';
 import { ResumeStep } from '../components/onboarding/ResumeStep';
 import { cardClass, secondaryButton } from '../components/onboarding/styles';
 import { Button } from '../components/ui/Button';
+import { RoleSuggestions } from '../components/ui/RoleSuggestions';
 import { Segmented } from '../components/ui/Segmented';
 import { Stepper } from '../components/ui/Stepper';
 import { TextField } from '../components/ui/TextField';
@@ -106,6 +107,7 @@ function ProfileStep({ user, onSaved }: { user: Me; onSaved: (me: Me) => void })
   return (
     <form onSubmit={onSubmit} noValidate className={cardClass}>
       <h1 className="text-4xl font-medium tracking-heading">Tell us about you</h1>
+      <RoleSuggestions />
       <p className="mt-2 text-ink-secondary">This shapes the questions and how hard they are.</p>
 
       <TextField
@@ -121,7 +123,7 @@ function ProfileStep({ user, onSaved }: { user: Me; onSaved: (me: Me) => void })
       <TextField
         id="targetRole"
         label="Target role"
-        placeholder="For example: Backend developer"
+        placeholder="For example: Backend developer" list="target-role-options" autoComplete="off"
         value={targetRole}
         maxLength={80}
         error={roleError}

@@ -6,6 +6,7 @@ import { updateProfile } from '../../lib/api/auth';
 import type { Me } from '../../lib/api/auth';
 import { ApiError } from '../../lib/api/client';
 import { Button } from '../ui/Button';
+import { RoleSuggestions } from '../ui/RoleSuggestions';
 import { TextField } from '../ui/TextField';
 import { ChangePasswordDialog } from './ChangePasswordDialog';
 
@@ -65,8 +66,11 @@ function ProfileForm({ user }: { user: Me }) {
       </h2>
 
       <form onSubmit={(e) => void save(e)} noValidate>
+        <RoleSuggestions />
         <TextField
           id="target-role"
+          list="target-role-options"
+          autoComplete="off"
           label="Target role"
           value={role}
           maxLength={80}
