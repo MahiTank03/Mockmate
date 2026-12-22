@@ -135,3 +135,4 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - MM-146: an answer scoring 7 or more moves on to the next main question. Follow-ups (max 2 per question, set by NextStep) are only asked after weaker answers. The interview counter shows follow-up when the current card is one.
 - MM-147: repo polish. README badges and screenshots section (docs/screenshots). No license and no authors line, on purpose. Both remotes get the same files with the normal push.
 - MM-148: contributors. Removed the Co-Authored-By lines from the history of main, so only the owner shows as contributor. No co-author lines in new commits.
+- MM-149: her repo shows Mahi Tank as author. A script outside the repo (C:\Projects\push-her.ps1) rewrites the author on a temporary branch and pushes it to her repo. Own repo keeps Nikunj as author. Never use git push her main again.
