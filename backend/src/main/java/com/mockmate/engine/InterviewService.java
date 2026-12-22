@@ -25,6 +25,8 @@ import com.mockmate.resume.ResumeRepository;
 @Service
 public class InterviewService {
     private static final int MAX_ANSWER = 2000;
+    /** An answer at or above this score moves on. Extra questions are for weaker answers. */
+    private static final double GOOD_ANSWER = 7.0;
 
     private final InterviewRepository repo;
     private final ResumeRepository resumes;
@@ -184,7 +186,7 @@ public class InterviewService {
         int followUps = (int) turns.stream()
                 .filter(t -> t.planIndex() == current.planIndex() && t.followUp())
                 .count();
-        NextStep next = NextStep.decide(result.nextAction(), current.planIndex(), plan.size(), followUps,
+        NextStep next = NextStep.decide(suggestion(result), current.planIndex(), plan.size(), followUps,
                 turns.size(), s.turnCap());
         String question = switch (next.type()) {
             case FOLLOW_UP, HINT -> result.followUpQuestion();
@@ -208,6 +210,10 @@ public class InterviewService {
             }
             advance(s.id(), turns.size(), next, question, plan);
         });
+    }
+
+    private static String suggestion(Evaluation result) {
+        return result.overall() >= GOOD_ANSWER ? "next_topic" : result.nextAction();
     }
 
     private void advance(UUID sessionId, int asked, NextStep next, String question, List<PlannedTopic> plan) {

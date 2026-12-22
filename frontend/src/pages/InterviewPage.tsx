@@ -340,7 +340,7 @@ export default function InterviewPage() {
           {view.questionNumber > 0 && (
             <>
               <p className="text-sm text-ink-secondary">
-                Question {view.questionNumber} of {view.questionCount}
+                Question {view.questionNumber} of {view.questionCount}{current?.followUp ? ' · follow-up' : ''}
               </p>
               <div className="h-1.5 w-32 overflow-hidden rounded-full bg-line sm:w-56" aria-hidden>
                 <div
