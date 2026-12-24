@@ -44,7 +44,7 @@ export function LandingNav() {
                 Log in
               </Link>
               <Link to="/signup" aria-label="Start practising" className={`${smallPrimaryLink} whitespace-nowrap max-sm:px-4`}>
-                Start<span className="hidden sm:inline"> practising</span>
+                Start<span className="hidden sm:inline">&nbsp;practising</span>
               </Link>
             </>
           )}
