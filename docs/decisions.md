@@ -136,3 +136,4 @@ Voice interviewer: robot Mate beside each question. Browser speech only (speaks 
 - MM-147: repo polish. README badges and screenshots section (docs/screenshots). No license and no authors line, on purpose. Both remotes get the same files with the normal push.
 - MM-148: contributors. Removed the Co-Authored-By lines from the history of main, so only the owner shows as contributor. No co-author lines in new commits.
 - MM-149: her repo shows Mahi Tank as author. A script outside the repo (C:\Projects\push-her.ps1) rewrites the author on a temporary branch and pushes it to her repo. Own repo keeps Nikunj as author. Never use git push her main again.
+- MM-150: landing top bar on phones. Buttons stay on one line, tighter spacing, button says Start on small screens and Start practising from the sm size up.

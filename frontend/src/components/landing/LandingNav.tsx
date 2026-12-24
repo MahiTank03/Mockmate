@@ -20,7 +20,7 @@ export function LandingNav() {
   const { user } = useAuth();
   return (
     <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/80 backdrop-blur">
-      <div className="mx-auto flex h-[72px] max-w-content items-center justify-between gap-4 px-5">
+      <div className="mx-auto flex h-[72px] max-w-content items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5">
         <Link to="/" aria-label="MockMate home" className="transition-opacity hover:opacity-80">
           <Logo />
         </Link>
@@ -33,18 +33,18 @@ export function LandingNav() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           {user ? (
             <Link to="/dashboard" className={smallPrimaryLink}>
               Go to dashboard
             </Link>
           ) : (
             <>
-              <Link to="/login" className="px-2 text-[15px] font-medium text-ink-secondary transition-colors hover:text-ink">
+              <Link to="/login" className="whitespace-nowrap px-2 text-sm font-medium text-ink-secondary transition-colors hover:text-ink sm:text-[15px]">
                 Log in
               </Link>
-              <Link to="/signup" className={smallPrimaryLink}>
-                Start practising
+              <Link to="/signup" aria-label="Start practising" className={`${smallPrimaryLink} whitespace-nowrap max-sm:px-4`}>
+                Start<span className="hidden sm:inline"> practising</span>
               </Link>
             </>
           )}
